@@ -119,22 +119,30 @@ Once a expression encountered mul passes it to math$Expression calling Ex(). Ex(
     Where:
 	$1=”Test ”, V1=200, V2=-12, F1=1  
 
-First we will process strings. For temporary strings we have to use an array named workS[max$Chars] (all defined in math$Expressions.c) and a table[max$Chars] which contains pointers to length and value of all the strings we will need. We use an index to fill workS named wIndex and an other index to fill table named nextSchar both initial zero.
+First we will explain strings processing. For temporary strings we have to use an array named workS[max$Chars] (all defined in math$Expressions.c) and a table[max$Chars] which contains pointers to length and value of all the strings we will need. We use an index to fill workS named wIndex and an other index to fill table named nextSchar both initial zero.
 We start from left to right exploring our sentence, and if not a string we leave it 'as is':  
 
 	1000-0x(
-		   $1 we will change to a new letter ASCII=127+'a'+nextSchar. As we have not sign for this ASCII we will write it as 'a' keeping in mind that this is not realy 'a' but 127+'a'.  
-Also
+		   $1 we will change to a new letter ASCII=127+'a'+nextSchar. As we have not sign for this ASCII we will write it as 'a' keeping in mind that this is not really 'a' but 127+'a'.  
+Also  
+
 			table[wIndex].len=$1.len;		// as $1.len is pointer too
 			table[wIndex].val=$1.val;
 			wIndex++;  
 
-So we don't need a waste a workS for $1. Our expression becoms:  
+So we don't need to waste a workS for $1. Our expression becoms:  
 
 	1000-0x(a+  
 
-Next we have the string “%axV1 \r\n”.   
-% is a special char that means 'convert to', 'a' means ASCII and 'x' means hexadecimal, lower-case. So this string leads to “c1 \r\n” (as V1=200=0xC1). We have to use a work string for it, so:  
+Next we have the string 
+ 
+     “%axV1 \r\n”.   
+
+% is a special char that means 'convert to', 'a' means ASCII and 'x' means hexadecimal, lower-case. So this string leads to  
+ 
+    “c1 \r\n”          // as V1=200=0xC1
+
+We have to use a work string for it, so:  
 
 			workS[wIndex].len=5
 			workS[wIndex].val=”c1 \r\n”
@@ -142,28 +150,38 @@ Then
 			table[wIndex].len=&workS[wIndex].len
 			table[wIndex].val=workS[wIndex].val
 			wIndex++;
-and for our expressoin:
+
+and for our expressoin:  
+
 			1000-0x(a+b)]6-(V2*F1-20)
 
-No more strings, so we start a similar procedure with other variables. This time we will use a table with signed values Val[maxEchars] and an index named nextChar. We will rename digits and variables using ASCII from 127+'A' up to 126+'a' as in 127+'a' remapped strings (see above).
+No more strings, so we start a similar procedure with other variables. This time we will use a table with signed values Val[maxEchars] and an index named nextChar. We will rename digits and variables using ASCII from 127+'A' up to 126+'a' as in 127+'a' remapped strings (see above).  
+
 			Val[nextChar]=1000;		//A
-			nextChar++;
+			nextChar++;  
+
 Once more we will write 'A', keeping in mind that this is not 'A' rather 'A'+127!
-expression:		A-0x(a+b)]
+
+    A-0x(a+b)]
 			
-The combination '-0x..' we rewrite as '-1*0x..' so we insert a new char in string which is 'B+127'. We will illustrate it as 'B': 
+The combination '-0x..' we rewrite as '-1*0x..' so we insert a new char in string which is 'B+127'. We will illustrate it as 'B':  
+
 			Val[nextChar]= -1;		// B
 			nextChar++;
 
 			A+B*0x(...
 
-'6' – we will put in table too
-			Val[nextChar=6;		// C
+'6' – we will put in table too  
+
+			Val[nextChar=6;		        // C
 			nextChar++;
 
-and the expression:	A+B*0x(a+b)]C-(
+and the expression:  
 
-As soon as we encounter '-(' we will insert an extra '-1*(' as in case '-0x' above:
+    A+B*0x(a+b)]C-(
+
+As soon as we encounter '-(' we will insert an extra '-1*(' as in case '-0x' above:  
+
 			Val[nextChar]= -1;		// D
 			nextChar++;
 
@@ -174,23 +192,234 @@ Further there is nothing new, so finally we get:
 			A+B*0x(a+b)]C+D*(E*F+G)	// E=V2= -12, F=F1=1, G= -20
 
 Next we will process the expressions in parentheses. The job will do noBracket() subroutine.
-We pass it a+b. It will return a string=”Test c1 completed\r\n” and a value=0 which is value of the string converted to integer base 10. We put the string in a new work string – this will be 'c'
+We pass it a+b.  
+It will return a 
 
-			A+B*0xc]C+D*(E*F+G)
+    string=”Test c1 completed\r\n” 
+
+and a 
+
+    value=0  
+
+which is value of the string converted to integer base 10. We put the string in a new work string – this will be 'c'
+
+			A+B*0xc]C+D*(E*F+G)  
+
 The second parentheses passed to noBracket() will return an empty string and value=-12*1-20= -32
 which we put in a new Val[nextChar]=-32 named H:
 
-			A+B*0xc]C+D*H
+			A+B*0xc]C+D*H  
+
 As we have no more parentheses we may pass the whole expression to noBracket().
 
 Firs it will process strings that is:
- will get the content of string's 'c'=Test c1 completed\r\n” staring from position B=6 in string which get to “c1 completed\r\n”, try to produce a hexadecimal value from it
-			0xc1			// =200 decimal
-put it to a new 'I'= Val[nextChar]= -200 and continue with
-			A+B*I+D*H
-which finally gives:
-			1000+(-1)*(200)+(-1)*(-32)=832
-In fact SEx() always produces:
-a string, named 'outS'
-a signed value, named 'result'
-both declared in 'globals.h' so they are visible from everywhere in mul. Mul decides which part of SEx() output to use.
+ will get the content of string's 'c'=Test c1 completed\r\n” staring from position B=6 in string which get to “c1 completed\r\n”, try to produce a hexadecimal value from it  
+
+			0xc1			// =200 decimal  
+
+put it to a new  
+
+    I= Val[nextChar]= -200  
+
+and continue with  
+
+ >                     A+B*I+D*H
+
+which finally gives:  
+
+			1000+(-1)*(200)+(-1)*(-32)=832  
+
+    In fact Ex() always produces:
+    * a string, named 'outS'
+    * a signed value, named 'result'
+    both declared in 'globals.h' so they are visible from everywhere in mul. 
+    Mul decides which part of Ex() output to use.
+
+## Interface Units and Pipes
+
+There is a strong indexed list of interfaces for mul that developers must obey. As the list may be extended in time, an actual version is always maintain at mul site. Developers are free to make propositions for new interfaces to be included in list. After discussion in community if approved they be included in list, so everyone can use it.  
+	For example the interface list looks like this:  
+
+### type             sub-type
+     1  Serial           1               UART/RS232      
+                         2               UART/RS485   
+                         3               SPI Master
+                         4               SPI Slave
+                         5               I2C Master
+                         6               I2C Slave
+
+     2  USB              1               HUB
+                         2               Device
+
+     3  BT               1               Master
+                         2               Slave
+
+     4  GSM              1               Voice call
+                         2               Video call
+                         3               CSD
+                         4               GPRS
+                         5               SMS
+
+     5  WiFi             1               Station
+                         2               AP
+
+     6  Stream           1               File
+                         2               RAM
+                         3               Encrypted RAM
+                         4               Audio
+                         5               Video
+
+     7  NET              1               Station
+                         2               AP  
+
+     8  CAN              1               Master
+                         2               Slave  
+
+     9  Device           1               Analog Output
+                         2               PWM
+                         3               3-phase PWM
+                         4               Pulse Coder
+                         5               Manchester coder/decoder
+                         6               DTMF coder/decoder
+                         7               Tone Generator
+
+In their mul program users use indexes for type and sub-type to manage an interface unit. This may seems inconvenient for users than using a mnemonic expression but saves space. Of course a processor should not support all the interfaces in interface list. A help command U{?} will provide all the interface units available to user.
+	To get familiar with any interface unit handle we will look closer to a common Serial interface (type=1, sub-type=1) in mul for ESP8266 WiFi module.
+
+	In ProcessorSpecific.h first we have to uncomment row 32:
+
+		#define USE_SERIAL
+
+At row 134 we may see
+
+		#ifdef USE_SERIAL
+		void 	initSerial(u8, u8*);
+		#define U1	initSerial
+
+and an array of function pointers is filled, according to developer's interfaces choice (row 196):  
+
+	void(*allInterfacesByType[])(u8, u8*)={0, U1, U2, U3, U4, U5, U6, U7, U8, U9};
+
+	The developer have to provide function initSerial() and most obvious place to do this is to collect all Serial-needed functions in a separate file uartESP.c. Take in account that all interfaces init-functions are same parameter format(intf_num, list_of_param's), so mul can open any interface unit same way. 'intf_num' is the index of U, user wont to create and 'list_of_param's' is a string, where initial parameters for concrete interface are given in strict order and format. This format is also provided at mul site. This is essential for the ability a mul program written for one processor to migrate to other without changes. Users have not forced to remember this format, as developer provides a help command for reminder.
+
+parameters=sub_type, uart_number, u16 baud rate/100, bits_parity_stopB , hd_flow_c) 
+
+Sub-type in our case will be '1-UART'
+uart_number=0	// as many processors have several UART ports we have to specify one
+baud rate=96			// for 9600. We wold like to stay in 16-bits range.
+bits_parity_stopB=8N1	// common case
+hd_flow_c=0			// we don't use hardware flow control 
+User should use command:
+	U1{1,1,0,96,8N1,0}
+to open Serial port 0 as UART, 9600,8N1, no hardware control as interface Unit1.
+How to deal with opening UART with this parameters is processor specific. What for mul essential is, is that after successful opening of interface a interface structure named 'oneInteface' in 'myInterfaces[ ]' array must be filled in:
+
+struct oneInterface{
+	enum intf_state state;								/// all Interfaces state
+	u8 type;
+	u8 subtype;
+	u8 id;
+	u8 pipes_attached;
+	void(*openPipe)(u8 pipe, u8 intf_num, enum pipe_type, u8*);			/// pointer to void openPipe(pipe, intf_num, u8* params)
+	void(*closePipe)(u8);					/// pointer to void closePipe(pipe)
+	void(*sendInterface)(u8);				/// pointer to void sendInterface(pipe)
+	void(*closeInterface)(u8);				/// pointer to void closeInterface(intf_num)
+}volatile myInterfaces[INTERFACES_NUM]={0};		/// collection of all the processor's interfaces open
+
+In our case it will look such way:
+
+  myInterfaces[intf_num].id=uart_no;			  // RS Port0
+  myInterfaces[intf_num].closeInterface =uart_close; // call ex: x=(*uart0_close)(0)
+  myInterfaces[intf_num].sendInterface=uart_send;
+  myInterfaces[intf_num].openPipe=uartAddPipe;
+  myInterfaces[intf_num].closePipe=uartRemovePipe;
+  myInterfaces[intf_num].type=1;
+  myInterfaces[intf_num].subtype=1;
+  myInterfaces[intf_num].state=INTF_OPEN;
+  myInterfaces[intf_num].pipes_attached=0;
+
+As you may see initSerial() defines all the functions involved in interface handle and attaching/ removing Pipes to it. Certainly providing all this functions is developer's responsibility.
+
+	Pipes are used close to Interface Units. In order to send and receive data trough an interface mul should use a pipe. You may thing to pipe as couple of strings – one for outgoing and the other for incoming data. Those strings length is MAX_BUFFER defined in ProcessorSpecific.h, but no less than string length MAX_L$. As each type of interface needs specific pipe, openPipe() function(see interface structure) is separate in concrete interface-handle functions. Call to openPipe() is standard for all interfaces as per interface open functions discussed above. Once opened, pipe handle does not differ for different interfaces.
+	In our example opening a pipe to one UART port is quite trivial:
+	P1{1}			// open Pipe1 to Unit1
+and as you see – no parameters needed to open a pipe to UART.
+	Some interfaces however need a parameters queue to be passed in their openPipe() function. For example openPipe() to one Net interface (U2) may look like:
+
+	P1{2,C,”TCP”,”192.168.1.10”,1234}
+
+to open a pipe to interface 2 as C(lient), proto “TCP”, IP 192.168.1.10, port 1234.
+Opening a pipe to one interface includes its index in pipesAttached[ PIPE_COUNT] list which each interface maintains. For a ESP8266 which owns only one UART the list needs only pipe_id:
+
+struct {
+	s8 pipe_id;											
+}LOCAL pipesUart0[PIPE_COUNT]={-1,0};			// Every pipe goes to this array 
+// For many ports use pipesAttachedUart[port][PIPE_COUNT]
+
+while a WiFi Net interface fills such a structure for each pipe in its list:
+
+typedef struct {
+	s8 pipe_id;				// to which pipe attached
+	u8 sIndex;				// index of Server a server-pipe belongs to
+	u16 try_count;
+	enum pipe_mode	mode;		// see above
+	u8 hostName[NAME_LENGHT];
+	ip_addr_t IPfromDNS;
+	union{
+		esp_tcp tcpIP;
+		esp_udp udpIP;
+	};
+	struct espconn pipe_con;		// user-defined when pipe created
+	struct espconn *con_p;		// pointer to current active espconn
+} net_pipe;
+
+LOCAL net_pipe *pipesWiFi[PIPE_COUNT]={NULL};		/// Every net pipe goes here
+
+If your processor has sufficiently memory, opening and closing pipes may be done using malloc() and free() memory functions. During opening a pipe next structure have to be filled:
+
+/** Current state of Stream.*/
+enum pipe_state {
+	PIPE_CLOSE,
+	PIPE_READY,
+	PIPE_SEND,
+	PIPE_RCV,
+	PIPE_ERR
+};
+enum pipe_type{
+	TYPE_NONE,
+    	TYPE_CONSOLE,
+    	TYPE_DIGITAL,
+    	TYPE_BUFFER,
+    	TYPE_FILE,
+    	TYPE_MAX
+};
+
+typedef struct{
+	t_Buffer *r;				/// used when openPipe() uses os_malloc to hold 						/// os_free argument, else comment
+	uX* len;
+	u8 * val;
+}p_Buffer;					/// structure pointers to Buffer
+
+struct oneStream{
+	enum pipe_type type;
+	u8 intf_num;				/// interface index to which pipe attached
+	enum pipe_state state;          /// enum pipe_state
+	s16 txVal;                      /// value of tx/rx string or a process result
+	s16 rxVal;                      /// value of tx/rx string or a process result
+#ifdef USE_STRINGS
+	p_Buffer rxPipe;			//  pointers to receive value[] and length
+	p_Buffer txPipe;			/// pointers to send value[] and length
+#endif
+} static myStreams[sizeof(RANGE)*8+1] = {0};      /// Array of Pipe's buffers for send/receive +1 for load file
+
+As you may see each interface knows which pipes attached to it (pipe_id), and each pipe knows to which interface belongs (intf_num).
+If you can't use mallok() and free() you should define an array[t_Buffer] of buffers for Pipes 
+
+typedef struct{						/// Type 't_Buffer' definition
+	uX len;
+	u8  val[MAX_BUFFER];
+}t_Buffer;
+
+and set pointers in mySreams[] to them.
+
+TODO: In current mul version there is no way to retrieve Pipe's state in order to use it in an expression or to present it to user.
