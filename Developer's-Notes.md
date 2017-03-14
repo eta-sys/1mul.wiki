@@ -53,35 +53,36 @@ An additional array rowStackIndex[taskNindex,..., task1index, task0index] holds 
 	Each call from a task to a  subroutine in user's mul program increments rowStackIndex[task] , then pushes in stack return row and in-row position after call instruction. Then loads subroutine's first row, to execute sub.  
 	If a task is halted, its task-corresponding bit in 'halt' variable is set. The row and position where halt occur are pushed in stack too. In case halt caused by one halt instruction waiting an event or/for a time-out left-most 2 bits from task-field in   
 
-	rowStack[task][rowStackIndex[task]].task<bits6,7>  
+    rowStack[task][rowStackIndex[task]].task<bits6,7>  
   
  are set according to halt cause. So next cycle the task is loaded and mul detects that task is halted checking  
  
-	rowStack[task][rowStackIndex[task]].task<bit 6>  
+    rowStack[task][rowStackIndex[task]].task<bit 6>  
 
- mul knows it have to check if the halt condition still persist. Same situation when a task's halt timer expire – it can check    
-	rowStack[task][rowStackIndex[task]].task<bit 7>  
+ mul knows it have to check if the halt condition still persist. Same situation when a task's halt timer expire – it can check  
+
+     rowStack[task][rowStackIndex[task]].task<bit 7>  
  
 to see if task is waiting for it, then release task if yes.  
-	The top of each task's stack holds task's row and position to load  
-	push(task) and pop(task) serve to make and retrieve a record to/from task's stack.   
+  The top of each task's stack holds task's row and position to load  
+  push(task) and pop(task) serve to make and retrieve a record to/from task's stack.   
 
 **How all works:**
 	At power-up mulInit() is called. It sets all processor pins as digital inputs and clears mul variables. An interface usually an USART is initialized as console interface at 9600, 8N1. Pipe P0 is attached to it.     
 	Next mulInit() tries to fetch mul-program “main.ml” from File System or from FLASH. The address of each row beginning is written to pointers array m_program[M_ROWS] starting from index 1 for first row address upward. At the end of this procedure variable maxRowN is set to show last row number available, so mul could prevent a jump outside user's main.ml program.  
 	If main.ml read was done successful begins Stack load such way:  
 
-	* rowStack[0][0].task=0;	// task0 will call itself for now  
+	1. rowStack[0][0].task=0;	// task0 will call itself for now  
 
-	* read m_program[] until a mark for a Job beginning found in format “Jn<spc>” or “Jn,” or “J<crlf>” 
+	2. read m_program[] until a mark for a Job beginning found in format “Jn<spc>” or “Jn,” or “J<crlf>” 
 
-	* set rowStack[0][0].task=n;		// task0 will call Jn  
+	3. set rowStack[0][0].task=n;		// task0 will call Jn  
 
-	* set rowStack[n][0].task=0;		// taskN will roll back to task0  
+	4. set rowStack[n][0].task=0;		// taskN will roll back to task0  
 
-		* rowStack[n][1].row=row;		// taskN common in-point row  
+		4.1. rowStack[n][1].row=row;		// taskN common in-point row  
 
-		* rowStack[n][1].position=0;		// taskN common in-point position in row  
+		4.2. rowStack[n][1].position=0;		// taskN common in-point position in row  
 
 
 as this is first user Job, we wold like to make it those Job which will execute all rows until current row i.e. the common beginning initialization job in mul program. So we assign   
@@ -97,7 +98,10 @@ We continue reading m_program[ ] looking for other jobs. Each time we found a ne
 	* rowStack[pre-task][0].task=newTask;	// previous task will load new one
 	* newTask[newTask][0]=task0;		// new one will roll back to task0
 
-Next runs mul() program. Mul() works over a RAM buffer named myRow[] in which current task loads appropriate m_program row.  Each time mul() was called it starts with loading task0. Most the time task0 is blocked, except when user sends data to console and rock() do not know what to do with this data. Then rock() releases task0. Task0 loads console buffer to myRow and executes it. No mater is task0 blocked or not finally it passes execution to task written it its rowStack[0][0] task.  
+Next runs mul() program. Mul() works over a RAM buffer named myRow[] in which current task loads appropriate m_program row.  Each time mul() was called it starts with loading task0. Most the time task0 is blocked, except when user sends data to console and rock() do not know what to do with this data. Then rock() releases task0. Task0 loads console buffer to myRow and executes it. No mater is task0 blocked or not finally it passes execution to task written it its 
+
+    rowStack[0][0] task.  
+
 When mul encountered that should pass to task0 (roll-over) it returns.  
 One cycle was done.  
 In general mul() sustains in-row, row-to-row and task-to-task navigation. If it don't knows what to do with current row content, it calls mulSentence(). MulSentence() covers all the mul instructons as per User manual. To process math and string expressions it uses math$Expressions(). More over if a sentence does not fit to any instruction pattern it passes sentence 'as is' to math$Expressions() to produce a result back to mul().  
