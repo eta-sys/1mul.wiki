@@ -504,7 +504,7 @@ You may see that Page 0 and Page 1 are marked as 0xfd=(roEMPTY-2) – this was d
 
 all other pages are empty (0xff)  
 
-When you open a file a RAM memory pool mallok(size of file + 2 Pages extra buffer) is reserved , a file check sum is calculated and compared against CheckSum from FLASH and if equal file is copied from FLASH to RAM. Original pointers from mallok() are stored in 'ping' pointer of
+When you open a file a RAM memory pool malloc(size of file + 2 Pages extra buffer) is reserved , a file check sum is calculated and compared against CheckSum from FLASH and if equal file is copied from FLASH to RAM. Original pointers from malloc() are stored in 'ping' pointer of
 
     // All the files have to be resized dynamic
     struct{
