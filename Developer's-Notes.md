@@ -1,5 +1,6 @@
 # Developer's Notes
-  mul runs as an interpreter, reading user's program row-by-row and executing row content. 
+  mul runs as an interpreter, reading user's program row-by-row and executing row content. mul is written in C.  
+
 Next will trough light at main idea.
 
 ## main.c  
@@ -238,6 +239,7 @@ which finally gives:
 ## Interface Units and Pipes
 
 There is a strong indexed list of interfaces for mul that developers must obey. As the list may be extended in time, an actual version is always maintain at mul site. Developers are free to make propositions for new interfaces to be included in list. After discussion in community if approved they be included in list, so everyone can use it.  
+
 	For example the interface list looks like this:  
 
 ### type             sub-type
@@ -300,21 +302,24 @@ and an array of function pointers is filled, according to developer's interfaces
 
 	void(*allInterfacesByType[])(u8, u8*)={0, U1, U2, U3, U4, U5, U6, U7, U8, U9};
 
-	The developer have to provide function initSerial() and most obvious place to do this is to collect all Serial-needed functions in a separate file uartESP.c. Take in account that all interfaces init-functions are same parameter format(intf_num, list_of_param's), so mul can open any interface unit same way. 'intf_num' is the index of U, user wont to create and 'list_of_param's' is a string, where initial parameters for concrete interface are given in strict order and format. This format is also provided at mul site. This is essential for the ability a mul program written for one processor to migrate to other without changes. Users have not forced to remember this format, as developer provides a help command for reminder.
+The developer have to provide function initSerial() and most obvious place to do this is to collect all Serial-needed functions in a separate file uartESP.c. Take in account that all interfaces init-functions are same parameter format(intf_num, list_of_param's), so mul can open any interface unit same way. 'intf_num' is the index of U, user wont to create and 'list_of_param's' is a string, where initial parameters for concrete interface are given in strict order and format. This format is also provided at mul site. This is essential for the ability a mul program written for one processor to migrate to other without changes. Users have not forced to remember this format, as developer provides a help command for reminder.
 
-parameters=sub_type, uart_number, u16 baud rate/100, bits_parity_stopB , hd_flow_c) 
+    parameters=sub_type, uart_number, u16 baud rate/100, bits_parity_stopB , hd_flow_c 
 
-Sub-type in our case will be '1-UART'
-uart_number=0	// as many processors have several UART ports we have to specify one
-baud rate=96			// for 9600. We wold like to stay in 16-bits range.
-bits_parity_stopB=8N1	// common case
-hd_flow_c=0			// we don't use hardware flow control 
+    Sub-type in our case will be '1-UART'
+    uart_number=0               // as many processors have several UART ports we have to specify one
+    baud rate=96                // for 9600. We wold like to stay in 16-bits range.
+    bits_parity_stopB=8N1	// common case
+    hd_flow_c=0			// we don't use hardware flow control 
+
 User should use command:
+
 	U1{1,1,0,96,8N1,0}
+
 to open Serial port 0 as UART, 9600,8N1, no hardware control as interface Unit1.
 How to deal with opening UART with this parameters is processor specific. What for mul essential is, is that after successful opening of interface a interface structure named 'oneInteface' in 'myInterfaces[ ]' array must be filled in:
 
-struct oneInterface{
+    struct oneInterface{
 	enum intf_state state;								/// all Interfaces state
 	u8 type;
 	u8 subtype;
@@ -324,102 +329,198 @@ struct oneInterface{
 	void(*closePipe)(u8);					/// pointer to void closePipe(pipe)
 	void(*sendInterface)(u8);				/// pointer to void sendInterface(pipe)
 	void(*closeInterface)(u8);				/// pointer to void closeInterface(intf_num)
-}volatile myInterfaces[INTERFACES_NUM]={0};		/// collection of all the processor's interfaces open
+    }volatile myInterfaces[INTERFACES_NUM]={0};		        /// collection of all the processor's interfaces open
 
 In our case it will look such way:
 
-  myInterfaces[intf_num].id=uart_no;			  // RS Port0
-  myInterfaces[intf_num].closeInterface =uart_close; // call ex: x=(*uart0_close)(0)
-  myInterfaces[intf_num].sendInterface=uart_send;
-  myInterfaces[intf_num].openPipe=uartAddPipe;
-  myInterfaces[intf_num].closePipe=uartRemovePipe;
-  myInterfaces[intf_num].type=1;
-  myInterfaces[intf_num].subtype=1;
-  myInterfaces[intf_num].state=INTF_OPEN;
+   myInterfaces[intf_num].id=uart_no;			  // RS Port0
+   myInterfaces[intf_num].closeInterface =uart_close; // call ex: x=(*uart0_close)(0)
+   myInterfaces[intf_num].sendInterface=uart_send;
+   myInterfaces[intf_num].openPipe=uartAddPipe;
+   myInterfaces[intf_num].closePipe=uartRemovePipe;
+   myInterfaces[intf_num].type=1;
+   myInterfaces[intf_num].subtype=1;
+   myInterfaces[intf_num].state=INTF_OPEN;
   myInterfaces[intf_num].pipes_attached=0;
 
 As you may see initSerial() defines all the functions involved in interface handle and attaching/ removing Pipes to it. Certainly providing all this functions is developer's responsibility.
 
-	Pipes are used close to Interface Units. In order to send and receive data trough an interface mul should use a pipe. You may thing to pipe as couple of strings – one for outgoing and the other for incoming data. Those strings length is MAX_BUFFER defined in ProcessorSpecific.h, but no less than string length MAX_L$. As each type of interface needs specific pipe, openPipe() function(see interface structure) is separate in concrete interface-handle functions. Call to openPipe() is standard for all interfaces as per interface open functions discussed above. Once opened, pipe handle does not differ for different interfaces.
-	In our example opening a pipe to one UART port is quite trivial:
+**Pipes** are used close to Interface Units. In order to send and receive data trough an interface mul should use a pipe. You may thing to pipe as couple of strings – one for outgoing and the other for incoming data. Those strings length is MAX_BUFFER defined in ProcessorSpecific.h, but no less than string length MAX_L$. As each type of interface needs specific pipe, openPipe() function(see interface structure) is separate in concrete interface-handle functions. Call to openPipe() is standard for all interfaces as per interface open functions discussed above. Once opened, pipe handle does not differ for different interfaces.
+In our example opening a pipe to one UART port is quite trivial:
+
 	P1{1}			// open Pipe1 to Unit1
+
 and as you see – no parameters needed to open a pipe to UART.
-	Some interfaces however need a parameters queue to be passed in their openPipe() function. For example openPipe() to one Net interface (U2) may look like:
+Some interfaces however need a parameters queue to be passed in their openPipe() function. For example openPipe() to one Net interface (U2) may look like:
 
 	P1{2,C,”TCP”,”192.168.1.10”,1234}
 
 to open a pipe to interface 2 as C(lient), proto “TCP”, IP 192.168.1.10, port 1234.
 Opening a pipe to one interface includes its index in pipesAttached[ PIPE_COUNT] list which each interface maintains. For a ESP8266 which owns only one UART the list needs only pipe_id:
 
-struct {
-	s8 pipe_id;											
-}LOCAL pipesUart0[PIPE_COUNT]={-1,0};			// Every pipe goes to this array 
-// For many ports use pipesAttachedUart[port][PIPE_COUNT]
+    struct {
+        s8 pipe_id;											
+    }LOCAL pipesUart0[PIPE_COUNT]={-1,0};			// Every pipe goes to this array 
+    // For many ports use pipesAttachedUart[port][PIPE_COUNT]
 
 while a WiFi Net interface fills such a structure for each pipe in its list:
 
-typedef struct {
-	s8 pipe_id;				// to which pipe attached
-	u8 sIndex;				// index of Server a server-pipe belongs to
-	u16 try_count;
-	enum pipe_mode	mode;		// see above
-	u8 hostName[NAME_LENGHT];
-	ip_addr_t IPfromDNS;
-	union{
-		esp_tcp tcpIP;
-		esp_udp udpIP;
-	};
-	struct espconn pipe_con;		// user-defined when pipe created
-	struct espconn *con_p;		// pointer to current active espconn
-} net_pipe;
+    typedef struct {
+        s8 pipe_id;				// to which pipe attached
+        u8 sIndex;				// index of Server a server-pipe belongs to
+        u16 try_count;
+        enum pipe_mode	mode;		// see above
+        u8 hostName[NAME_LENGHT];
+        ip_addr_t IPfromDNS;
+        union{
+             esp_tcp tcpIP;
+             esp_udp udpIP;
+        };
+        struct espconn pipe_con;		// user-defined when pipe created
+        struct espconn *con_p;		// pointer to current active espconn
+    } net_pipe;
 
-LOCAL net_pipe *pipesWiFi[PIPE_COUNT]={NULL};		/// Every net pipe goes here
+    LOCAL net_pipe *pipesWiFi[PIPE_COUNT]={NULL};		/// Every net pipe goes here
 
 If your processor has sufficiently memory, opening and closing pipes may be done using malloc() and free() memory functions. During opening a pipe next structure have to be filled:
 
-/** Current state of Stream.*/
-enum pipe_state {
-	PIPE_CLOSE,
-	PIPE_READY,
-	PIPE_SEND,
-	PIPE_RCV,
-	PIPE_ERR
-};
-enum pipe_type{
-	TYPE_NONE,
-    	TYPE_CONSOLE,
-    	TYPE_DIGITAL,
-    	TYPE_BUFFER,
-    	TYPE_FILE,
-    	TYPE_MAX
-};
+    /** Current state of Stream.*/
+    enum pipe_state {
+        PIPE_CLOSE,
+        PIPE_READY,
+        PIPE_SEND,
+        PIPE_RCV,
+        PIPE_ERR
+    };
+    enum pipe_type{
+        TYPE_NONE,
+        TYPE_CONSOLE,
+        TYPE_DIGITAL,
+        TYPE_BUFFER,
+        TYPE_FILE,
+        TYPE_MAX
+    };
 
-typedef struct{
-	t_Buffer *r;				/// used when openPipe() uses os_malloc to hold 						/// os_free argument, else comment
-	uX* len;
-	u8 * val;
-}p_Buffer;					/// structure pointers to Buffer
+    typedef struct{
+        t_Buffer *r;                    /// r=os_malloc() so we will use it in os_free()
+        uX* len;
+        u8 * val;
+    }p_Buffer;				/// structure pointers to Buffer
 
-struct oneStream{
-	enum pipe_type type;
-	u8 intf_num;				/// interface index to which pipe attached
-	enum pipe_state state;          /// enum pipe_state
-	s16 txVal;                      /// value of tx/rx string or a process result
-	s16 rxVal;                      /// value of tx/rx string or a process result
-#ifdef USE_STRINGS
-	p_Buffer rxPipe;			//  pointers to receive value[] and length
-	p_Buffer txPipe;			/// pointers to send value[] and length
-#endif
-} static myStreams[sizeof(RANGE)*8+1] = {0};      /// Array of Pipe's buffers for send/receive +1 for load file
+    struct oneStream{
+        enum pipe_type type;
+        u8 intf_num;				      /// interface index to which pipe attached
+        enum pipe_state state;                        /// enum pipe_state
+        s16 txVal;                                    /// value of tx/rx string or a process result
+        s16 rxVal;                                    /// value of tx/rx string or a process result
+    #ifdef USE_STRINGS
+        p_Buffer rxPipe;			       // pointers to receive value[] and length
+        p_Buffer txPipe;			      /// pointers to send value[] and length
+    #endif
+    } static myStreams[sizeof(RANGE)*8+1] = {0};      /// Array of Pipe's buffers for send/receive +1 for load file
 
 As you may see each interface knows which pipes attached to it (pipe_id), and each pipe knows to which interface belongs (intf_num).
-If you can't use mallok() and free() you should define an array[t_Buffer] of buffers for Pipes 
+If you can't use malloc() and free() you should define an array[t_Buffer] of buffers for Pipes 
 
-typedef struct{						/// Type 't_Buffer' definition
-	uX len;
-	u8  val[MAX_BUFFER];
-}t_Buffer;
+    typedef struct{				     /// Type 't_Buffer' definition
+         uX len;
+         u8  val[MAX_BUFFER];
+    }t_Buffer;
 
 and set pointers in mySreams[] to them.
 
-TODO: In current mul version there is no way to retrieve Pipe's state in order to use it in an expression or to present it to user.
+    TODO: In current mul version there is no way to retrieve Pipe's state in order to use it in an expression or to present it to user.
+
+	## File system
+  As a type of interface unit, openFile() is much to same as other interfaces. Pipe attach/release – too. The only difference is that both pipes coincide and point to memory where file opened.
+  We will throw light on FS basic principles so one can convert it to a new processor. FS is situated usually in FLASH memory. A quantum of memory we named PAGE. We can use no less than a PAGE and many PAGEs for a file. 
+  Let's start with some constant definitions inProcessorSpecific.h.
+
+        // File System set
+        #define roEMPTY	0xff		/// read value of an empty flash cell
+        #define NAME_LEN	11	/// incl. \0
+        #define FS_SIZE 	65536	/// file system size max used memory	64k
+        #define BLOCK_SIZE	4096	/// min erase size block
+        #define PAGE_SIZE	256	/// one page size i.e. 256 pages in 64k. No more or pageN: will exit 0xff!
+        #define FILE_NUM 	(sizeof(RANGE)*8)	/// max file number if RANGE=u16 =16 -> 0- dir, 1...15- files
+        #define FAT_SECTOR	0x10	/// File system start sector
+        #define FAT_ADDRESS	0x10000	/// File system start address
+
+    u32 me_correct = FAT_ADDRESS % 0x1000;	// integer correction if Start FS Address not on the beginning of a sector (usually 0)
+
+Usually non-volatile memory NAND or NOR adopt 1 for erase state, so **roEMPTY=0xff**. If this is not the case, change to roEMPTY=0.
+**File name** length in our FS is reduced to 10 chars + '\0' (Ex: “Test1.txt” is 9 chars length).
+**FS_SIZE** depends on memory you have, but take in account, that in our FS pageN is limited by its type - u8, so it can adopt max. value= 255.
+**BLOCK_SIZE**	is hardware defined for your memory so look at Datasheet
+**PAGE_SIZE**	is the quantum unit of size you can manage. It is very natural to set this parameter = string length MAX_L$ as read and write to a file is done using strings. If this parameter is smaller you will gain in memory usage when handle with small files(20-100 bytes). In this case you have to provide sufficiently gap of pages after open a file, so a write operation of a string to not overflow the memory your file reserves. Lowest page size leads to more often file-re-size(see below) when you work with file.
+
+In FLASH FS devided such way:
+
+        FAT_TABLE			// for example 1 Page long=256 bytes
+        FAT_MAP				// for example 1 Page long=256 bytes
+        PAGE_3
+        PAGE_4
+        .......
+        PAGE_LAST
+
+At initFS() FAT_TABLE and FAT_MAP are copied to RAM, so we have a quick access to them.
+FATtable in fact is an array of structures each define one of files(0..15) in FS or empty if no file  with this index.  
+
+      typedef struct {					// KEEP THIS 4 byte aligned!
+           u8 name[NAME_LEN];				// 11
+           u16 length;
+           u16 checksum;
+           struct{					// TODO
+                u8 state : 4;
+                u8 flags : 4;
+           }attr;
+      }t_file;						// size of 16 bytes
+
+    static t_file FATtable[FILE_NUM] = { roEMPTY };	/// if RANGE u16 => max 15 files
+
+FATmap is an array of u8 each element index corresponds to page number it present and = file index which owns this page .
+
+    static u8	 FATmap[FAT_MAP_LEN] = { roEMPTY };/// represents file pages used in ROM
+
+As sounds too complicate see next Example:
+
+    Suppose we write to FS next files: “Text2.txt”, “Text1.txt”, “main.ml”
+
+Then our FATtable will look like:
+
+    main.ml...,0120,F0EC,0000,Text2.txt..,1024,CC12,0000,Text1.txt..,728,0C01,0000,FF,FF,FF,FF,...FF
+
+As you see, “main.ml” always resides at index 0, other files – in order they appear. Each file's length and check sum are just for illustration. 
+
+Our FATmap will show where over pages each file is situated:
+
+    0xfd, 0xfd, 1, 1, 2, 1, 2, 2, 0, 1, 0xff, 0xff, 0xff,.....
+
+You may see that Page 0 and Page 1 are marked as 0xfd=(roEMPTY-2) – this was done in initFS() and we know that those pages are reserved for FATtable and FATmap, so they are not empty (0xff or 0x00) nor belong to a file (0...15). Take in account that roEMPTY-2 works as if roEMPTY=0xff and also if roEMPTY=0x00. Then we see that   
+
+    file 1 (“Text2.txt”) starts in page 2, then page 3, page 5 and finally ends in page 9.
+    file 2 (“Text1.txt”) starts in page 4, then 6 and 7
+    file 0 (“main.ml”) is in page 8
+
+all other pages are empty (0xff)  
+
+When you open a file a RAM memory pool mallok(size of file + 2 Pages extra buffer) is reserved , a file check sum is calculated and compared against CheckSum from FLASH and if equal file is copied from FLASH to RAM. Original pointers from mallok() are stored in 'ping' pointer of
+
+    // All the files have to be resized dynamic
+    struct{
+        u8* ping;/// just one active instant, switches to other when file resize
+        u8* pong;
+    }static fileMountAddress[INTERFACES_NUM] = {0};						
+    /// fill in when a file open or create to direct the Pipes to it
+
+    static u16	fileSize[INTERFACES_NUM] = { 0 };/// holds current malloc size of a file
+
+defined in globals.h so everywhere in mul program you may free() memory a file reserved. When you use file writing to or removing from it content, its size may become critical for next write to go outside memory reserved for it or to memory-waste if deleting most of it. Every mul cycle a program, called fileResize() is called. It decides if a file memory block outside gaps is and opens a new pool for file as 'pong' pointer. If operation successful it sets 'ping' to NULL, so everyone will know that should use 'pong' for file handle. Next time a file re-size needed roles will change.  
+  When closing a file a CheckSum is calculated for check upon next opening then file is stored in FLASH looking for first available free page and its RAM buffer released.  
+  When an empty file forced to close it will be removed from FS, FATtable and FATmap.  
+
+    TODO:
+	1. Check sum currently uses simple sum. You may wont to use CRC instead.
+	2. File attributes and flags not used as mul do not need them. Those are attributes as Read-only, Write-only, and all others.
+
+
