@@ -108,3 +108,89 @@ In general mul() sustains in-row, row-to-row and task-to-task navigation. If it 
 
     Mul does not use standard C-lib functions, rather those from mySubroutines.c. So you are not forced to include most standard C-libs.  
 
+
+## math$Expressions.c
+
+Once a expression encountered mul passes it to math$Expression calling Ex(). Ex() takes 2 parameters – a pointer to pointer that currently processes a row. Pointer points to beginning of expression so Ex() will be in able to modify it. The second parameter is an extra char, which user sets according to expected mark for end-of-expression or 0 if a trivial end-of-expression. More over setting this char MSB signals Ex() to do a recursive call not zeroing its structures in the beginning. So Ex() can call itself.  
+
+**How Ex() works?** I will illustrate giving an example. Suppose we have next sentence:  
+
+	1000-0x($1+”%axV1 completed\r\n”)]6-(V2*F1-20)  
+    Where:
+	$1=”Test ”, V1=200, V2=-12, F1=1  
+
+First we will process strings. For temporary strings we have to use an array named workS[max$Chars] (all defined in math$Expressions.c) and a table[max$Chars] which contains pointers to length and value of all the strings we will need. We use an index to fill workS named wIndex and an other index to fill table named nextSchar both initial zero.
+We start from left to right exploring our sentence, and if not a string we leave it 'as is':  
+
+	1000-0x(
+		   $1 we will change to a new letter ASCII=127+'a'+nextSchar. As we have not sign for this ASCII we will write it as 'a' keeping in mind that this is not realy 'a' but 127+'a'.  
+Also
+			table[wIndex].len=$1.len;		// as $1.len is pointer too
+			table[wIndex].val=$1.val;
+			wIndex++;  
+
+So we don't need a waste a workS for $1. Our expression becoms:  
+
+	1000-0x(a+  
+
+Next we have the string “%axV1 \r\n”.   
+% is a special char that means 'convert to', 'a' means ASCII and 'x' means hexadecimal, lower-case. So this string leads to “c1 \r\n” (as V1=200=0xC1). We have to use a work string for it, so:  
+
+			workS[wIndex].len=5
+			workS[wIndex].val=”c1 \r\n”
+Then
+			table[wIndex].len=&workS[wIndex].len
+			table[wIndex].val=workS[wIndex].val
+			wIndex++;
+and for our expressoin:
+			1000-0x(a+b)]6-(V2*F1-20)
+
+No more strings, so we start a similar procedure with other variables. This time we will use a table with signed values Val[maxEchars] and an index named nextChar. We will rename digits and variables using ASCII from 127+'A' up to 126+'a' as in 127+'a' remapped strings (see above).
+			Val[nextChar]=1000;		//A
+			nextChar++;
+Once more we will write 'A', keeping in mind that this is not 'A' rather 'A'+127!
+expression:		A-0x(a+b)]
+			
+The combination '-0x..' we rewrite as '-1*0x..' so we insert a new char in string which is 'B+127'. We will illustrate it as 'B': 
+			Val[nextChar]= -1;		// B
+			nextChar++;
+
+			A+B*0x(...
+
+'6' – we will put in table too
+			Val[nextChar=6;		// C
+			nextChar++;
+
+and the expression:	A+B*0x(a+b)]C-(
+
+As soon as we encounter '-(' we will insert an extra '-1*(' as in case '-0x' above:
+			Val[nextChar]= -1;		// D
+			nextChar++;
+
+			A+B*0x(a+b)]C+D*(...
+
+Further there is nothing new, so finally we get:
+
+			A+B*0x(a+b)]C+D*(E*F+G)	// E=V2= -12, F=F1=1, G= -20
+
+Next we will process the expressions in parentheses. The job will do noBracket() subroutine.
+We pass it a+b. It will return a string=”Test c1 completed\r\n” and a value=0 which is value of the string converted to integer base 10. We put the string in a new work string – this will be 'c'
+
+			A+B*0xc]C+D*(E*F+G)
+The second parentheses passed to noBracket() will return an empty string and value=-12*1-20= -32
+which we put in a new Val[nextChar]=-32 named H:
+
+			A+B*0xc]C+D*H
+As we have no more parentheses we may pass the whole expression to noBracket().
+
+Firs it will process strings that is:
+ will get the content of string's 'c'=Test c1 completed\r\n” staring from position B=6 in string which get to “c1 completed\r\n”, try to produce a hexadecimal value from it
+			0xc1			// =200 decimal
+put it to a new 'I'= Val[nextChar]= -200 and continue with
+			A+B*I+D*H
+which finally gives:
+			1000+(-1)*(200)+(-1)*(-32)=832
+In fact SEx() always produces:
+a string, named 'outS'
+a signed value, named 'result'
+both declared in 'globals.h' so they are visible from everywhere in mul. Mul decides which part of SEx() output to use.
