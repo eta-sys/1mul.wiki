@@ -320,15 +320,15 @@ to open Serial port 0 as UART, 9600,8N1, no hardware control as interface Unit1.
 How to deal with opening UART with this parameters is processor specific. What for mul developer essential is, is that after successful opening of interface a interface structure named 'oneInteface' in 'myInterfaces[ ]' array must be filled in:
 
     struct oneInterface{
-	enum intf_state state;					/// all Interfaces state
-	u8 type;
-	u8 subtype;
-	u8 id;
-	u8 pipes_attached;
-	void(*openPipe)(u8 pipe, u8 intf_num, enum pipe_type, u8*);  /// pointer to void openPipe(pipe, intf_num, u8* params)
-	void(*closePipe)(u8);					/// pointer to void closePipe(pipe)
-	void(*sendInterface)(u8);				/// pointer to void sendInterface(pipe)
-	void(*closeInterface)(u8);				/// pointer to void closeInterface(intf_num)
+        enum intf_state state;					/// all Interfaces state
+        u8 type;
+        u8 subtype;
+        u8 id;
+        u8 pipes_attached;
+        void(*openPipe)(u8 pipe, u8 intf_num, enum pipe_type, u8*);  /// pointer to void openPipe(pipe, intf_num, u8* params)
+        void(*closePipe)(u8);					/// pointer to void closePipe(pipe)
+        void(*sendInterface)(u8);				/// pointer to void sendInterface(pipe)
+        void(*closeInterface)(u8);				/// pointer to void closeInterface(intf_num)
     }volatile myInterfaces[INTERFACES_NUM]={0};		        /// collection of all the processor's interfaces opened
 
 In our case it will look such way:
@@ -341,7 +341,7 @@ In our case it will look such way:
    myInterfaces[intf_num].type=1;
    myInterfaces[intf_num].subtype=1;
    myInterfaces[intf_num].state=INTF_OPEN;
-  myInterfaces[intf_num].pipes_attached=0;
+   myInterfaces[intf_num].pipes_attached=0;
 
 As you may see initSerial() defines all the functions involved in interface handle and attaching/ removing Pipes to it. Certainly providing all this functions is developer's responsibility.  
 User can see and use interface's U1 state using U1 in an expression
@@ -434,7 +434,7 @@ and set pointers in mySreams[] to them.
 
     TODO: In current mul version there is no way user to retrieve Pipe's state in order to use it in an expression or to see it.
 
-	## File system
+## File system
   As a type of interface unit, openFile() is much to same as other interfaces. Pipe attach/release – too. The only difference is that both pipes coincide and point to memory where file opened.
   We will throw light on FS basic principles so one can convert it to a new processor. FS is situated usually in FLASH memory. A quantum of memory we name PAGE. We can use no less than a PAGE and many PAGEs for a file. 
   Let's start with some constant definitions inProcessorSpecific.h.
@@ -457,7 +457,7 @@ Usually non-volatile memory NAND or NOR adopt 1 for erase state, so **roEMPTY=0x
 **BLOCK_SIZE**	is hardware defined for your memory so look at Datasheet
 **PAGE_SIZE**	is the quantum unit of size you can manage. It is very natural to set this parameter = string length MAX_L$ as read and write to a file is done using strings. If this parameter is smaller you will gain in memory usage when handle with small files(20-100 bytes). In this case you have to provide sufficiently gap of pages after open a file, so a write operation of a string to not overflow the memory your file occupy. Lowest page size leads to more often file-re-size(see below) when you work with file.
 
-In FLASH, FS spread such way:
+In FLASH, FS spreads such way:
 
         FAT_TABLE			// for example 1 Page length=256 bytes, Page0
         FAT_MAP				// for example 2 Page length=256 bytes, Page1
@@ -481,11 +481,11 @@ FATtable in fact is an array of structures, one per each file(0..15) in FS or em
 
     static t_file FATtable[FILE_NUM] = { roEMPTY };	/// if RANGE u16 => max 15 files
 
-FATmap is an array of u8. Each element index corresponds to page number it present and = file index which owns this page .
+FATmap is an array of u8. Each element index corresponds to page number it present and = index of file which owns this page .
 
     static u8	 FATmap[FAT_MAP_LEN] = { roEMPTY };/// represents file pages used in ROM
 
-As sounds too complicate see next Example:
+As sounds too complicate see the next Example:
 
     Suppose we write to FS next files: “Text2.txt”, “Text1.txt”, “main.ml”
 
@@ -500,7 +500,7 @@ Our FATmap will show where over pages each file is situated:
     0xfd, 0xfd, 1,  1,  2,  1,  2,  2,  0,  1, 0xff, 0xff, 0xff,.....
      pg0   pg1 pg2 pg3 pg4 pg5 pg6 pg7 pg8 pg9 pg10 ...
 
-You may see that Page 0 and Page 1 are marked as 0xfd=(roEMPTY-2) – this was done in initFS() and we know that those pages are reserved for FATtable and FATmap, so they are not empty (0xff or 0x00) nor belong to a file (0...15). Take in account that roEMPTY-2 works as if roEMPTY=0xff and also if roEMPTY=0x00. Then we see that   
+You may see that Page0 and Page1 are marked as 0xfd=(roEMPTY-2) – this was done in initFS() and we know that those pages are reserved for FATtable and FATmap, so they are not empty (0xff or 0x00) nor belong to a file (0...15). Take in account that roEMPTY-2 works as if roEMPTY=0xff and also if roEMPTY=0x00. Then we see that   
 
 file 1 (“Text2.txt”) starts in page 2, then page 3, page 5 and finally ends in page 9.  
 file 2 (“Text1.txt”) starts in page 4, then 6 and 7  
@@ -518,8 +518,8 @@ When you open a file a RAM memory pool malloc(size of file + 2 Pages extra buffe
 
     static u16	fileSize[INTERFACES_NUM] = { 0 };/// holds current malloc size of a file
 
-defined in globals.h so everywhere in mul program you may free() memory a file occupies. When you use writing to or removing from the file's content, its size may become critical for next write operation to spread outside memory boundaries reserved for file or to memory-waste if deleting most of it content. Every mul cycle a program, called fileResize() is called. It decides if a file memory block needs resizing and opens a new pool for file as 'pong' pointer. If operation successful it sets 'ping' to NULL, so everyone will know that should use 'pong' for file handle. Next time when the file re-size needed roles will change.  
-  When closing a file a CheckSum is calculated for check upon next opening, then file is stored in FLASH looking for first available free page and its RAM buffer released.  
+defined in globals.h so everywhere in mul program you may free() memory a file occupies. When you use writing to or removing from the file's content, its size may become critical for next write operation to spread outside memory boundaries reserved for file or to memory-waste if you delete most of it content. Every mul cycle a program, called fileResize() is called. It decides if a file memory block needs resizing and opens a new pool for file as 'pong' pointer. If operation successful it sets 'ping' to NULL, so everyone will know that should use 'pong' for file handle. Next time when the file needs re-size, roles will change.  
+  When closing a file a CheckSum is calculated for check upon next file opening, then file is stored in FLASH looking for first available free page and its RAM buffer released.  
   When an empty file forced to close it will be removed from FS, FATtable and FATmap.  
 
     TODO:
