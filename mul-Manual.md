@@ -482,11 +482,11 @@ Type next commands in given order and see what will happen.
     1    !V1=2400         Set variable V1 to 2400 and print                 2400
     2    !V1              Print V1 value                                    2400
     3    V2=-2900,!V1     Set variable V2 to -2900, Print V2               -2900
-    4    !V1+V2           Print V1+V2                                      -500
-    5    !V1-V2           Print V1-V2                                       5300
-    6    !V1>V2           Print is V1>V2  0=NO, other=YES                   1    (YES)
-    7    !V1<V2           Print is V1<V2                                    0
-    8    !(V1>V2)*4       Print 4 if V1>V2, else 0                          4
+    4    !V1+V2                     Print V1+V2                               -500
+    5    !V1-V2                     Print V1-V2                               5300
+    6    !V1>V2                     Print is V1>V2  0=NO, other=YES             1    (YES)
+    7    !V1<V2                     Print is V1<V2                              0
+    8    !(V1>V2)*4                 Print 4 if V1>V2, else 0                    4
     9    !(V1>V2)*V1+(V1<V2)*V2     Print V1 if V1>V2 else V2                  2400
     10   !(V1<V2)*V1+(V1>V2)*V2     Print V1 if V1<V2 else V2                 -2900
     11   V2=V1,!V2=V1               Make V2=V1, Print is V2=V1                 2400  
