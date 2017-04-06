@@ -522,18 +522,19 @@ This will work even when V1=V2 and it will give us not 0 as 13(see table) but V2
 
 ### 7. If sequence '?'
 
-Sometimes we would like our program to execute in a different way if some condition presents. For example if our car has an alarm system it should behave different way when someone opens a door depending on the alarm system being armed or not. Suppose a digital input I4 =1 if the alarm system is armed and I4=0 else, and I5=1 if a door is open and I5=0 if not. O5 is an output controlling a siren. We have to decide to sound siren or not.
-	As we know from (4. Table Line2) we can write the following:
+Sometimes we would like our program to execute in a different way if some condition presents. For example if our car has an alarm system it should behave different way when someone opens a door depending on the alarm system being armed or not. Suppose a digital input I4 =1 if the alarm system is armed and I4=0 else, and I5=1 if a door is open and I5=0 if not. O5 is an output controlling a siren. We have to decide to sound siren or not.  
+As we know from (4. Table Line2) we can write the following:
 
 	O5=I4*I5
-which will be 1 if both I4=1 and I5=1. But that does not work much as when the alarm system is armed and a door opens the siren will sound, but if the door closes the siren will stop! No. We would like to do some modifications after the first door opens, like flash lights, sound a couple of seconds and stop after, just in case the door was closed meanwhile.
-	The better way is to use an 'if' sequence instead of a simple line. An 'if' sequence looks like this:
+
+which will be 1 if both I4=1 and I5=1. But that does not work much as when the alarm system is armed and a door opens the siren will sound, but if the door closes the siren will stop! No. We would like to do some modifications after the first door opens, like flash lights, sound a couple of seconds and stop after, just in case the door was closed meanwhile.  
+The better way is to use an 'if' sequence instead of a simple line. An 'if' sequence looks like this:
 
 	?Condition,Operations_if_YES:Operations_if_NO;		(7.1)
 
 Not very clear? So let's write a couple examples to clarify:
 
-?F1,O1=0,O2=1:O1=1,O2=0;	#if F1=1 clear O1 and set O2 : else set O1 and clear O2;end_if
+    ?F1,O1=0,O2=1:O1=1,O2=0;	     #if F1=1 clear O1 and set O2 : else set O1 and clear O2;end_if
 
 Looks simple. As I mentioned above – the standard delimiter in ml is coma, but a space works also fine for a delimiter. So you can write more human friendly:
 
@@ -557,43 +558,52 @@ You may use parenthesis as you wish for no confusion.
 You may insert 'if' in an 'if' when you wish, but be careful:
 
 	?I4 ?I5 O1=1:O1=0
-or
+    or
 	?I4 ?I5 O1=1;:O1=0
 
 Looks the same? Not really. The first one sounds:
+
 	'if I4=1 then if I5=1 set O1 : else(if I5=0) clear O1'
+
 and the second
+
 	'if I4=1 then if I5=1 set O1 ; end_of_if : else(if I4=0) clear O1'
 
 Capisci?
 
 One more thing: You are not allowed to crossover 'if'-s! 'If's have to be enclosed one in other:
+
 	?1 ?2 : (else2);: (else1);
+
 In fact I can't even imagine how you can write such a sequence
+
 	?1 ?2 (else1) (else2)
+
 but if you can – don't worry it will work.
 
 Next to the last '; '(end_of_if) you may continue with other operations which will be executed no matter what the 'if' result is as you have written them on a new line.
 
 And what about the car alarm? To finish it first let's insert one new object:
 
-8. Timers
-	As you see we can't ignore it. Moreover we will need them all the time in an ml-program. It's not an exaggeration to say that you are able to run a whole ml-program just using in/outs and timers. Timers use letter 'T' for name and an index from '1' to 'RANGE' as you may predict. 'RANGE' in common varies through processor to processor but it is no less than 15, so at worst case you have T1, T1, ...T15 in overall 15 timers. Timers may run as minimum at 1mS, and the max value they adopt is 65535/4 = 16383 as they update every ¼ of ms. To run a timer, we expect to define a period after which the timer will expire and fire to give us a signal. Let's write an example to start T1 for 10 sec. We should use next sequence (in braces!):
-	T1{10 s}							(8.1)
-where:
-10 is the timer period in this case 10
-'s' goes for seconds
-or
-	T1{10000 m}
-10000 is the timer period in this case 10000
-'m' goes for milliseconds
+### 8. Timers
 
-	If you prefer you may write 	T1{10000 mS}, T1{10000 M}, T1{10000,m}, T1{10000,mS} just put a delimiter or space between value and measure!
+As you see we can't ignore it. Moreover we will need them all the time in an ml-program. It's not an exaggeration to say that you are able to run a whole ml-program just using in/outs and timers. Timers use letter 'T' for name and an index from '1' to 'RANGE' as you may predict. 'RANGE' in common varies through processor to processor but it is no less than 15, so at worst case you have T1, T1, ...T15 in overall 15 timers. Timers may run as minimum at 1mS, and the max value they adopt is 65535/4 = 16383 as they update every ¼ of ms. To run a timer, we expect to define a period after which the timer will expire and fire to give us a signal. Let's write an example to start T1 for 10 sec. We should use next sequence (in braces!):
+
+	T1{10 s}							(8.1)
+    where:
+    10 is the timer period in this case 10
+    's' goes for seconds
+    or
+	T1{10000 m}
+    10000 is the timer period in this case 10000
+    'm' goes for milliseconds
+
+If you prefer you may write 	T1{10000 mS}, T1{10000 M}, T1{10000,m}, T1{10000,mS} just put a delimiter or space between value and measure!
 
 Starting a timer does not stop the program execution at point (how to do so we will learn later). The program is still running as usual from top to the end. When the timer expires it will produce an event which can be captured from anywhere in the program, waiting for those timer event. To catch T1 event we may pull T1 to check if a timer is expiring using same name in an 'if' expression or in a line sentence:
 
 	?T1 O1=0:O1=1;	#clear O1 if T1=1 : set O1 else;
-or
+    or
 	O1=1-T1		#make O1 opposite to T1 – when T1=0 O1=1-0, when T1=1 O1=1-1
 
 If a timer is not started, you may use it as a flag, setting and clearing it as you may expect:
@@ -604,225 +614,260 @@ You may restart a timer at any time no matter if running or not using such as 8.
 In order to stop running timer simply restart it with zero time.
 
 	T1{0}							(8.2)
+
 will stop Timer 1 and zero T1 flag.
 
 To see a timer's value, write next:
-!(_T1)				# in parenthesis otherwise will try to get length of a string
-5
+
+    !(_T1)				# in parenthesis otherwise will try to get length of a string
+    5
+
 Once again – timers count down, so timer's value will decrease to 0.
 It's essential to remember that when a timer expires it simply sets its T value and stops counting down. When a mul program is not loaded, Ended or in Break state all the timers do not run, except Clock and T0 Timer0! Where does this T0 come from? In fact all the objects have its 0-indexes, but they are used mainly by Console and not presented to the user. As Console does not need Timer 0, it is given to the user.
 
 You may use an expression for timer period initial value but not for sec/msec. measure (the last letter):
+
 	T1{V1+100*F1 s}					(8.3)
+
 will start timer with period =V1 or V1+100 sec. depending on F1. As you see the delimiter tells the interpreter where the sentence ends.
 Starting a timer with a negative value will not cause an error but timer will not count.
 
-	Before we write a mul program let's get familiar with one more command.
+Before we write a mul program let's get familiar with one more command.
 	
-	9. Halt
-	'H' may appear as single command or as a prefix (from Halt) in front of a command. It provides a whole new way to write an ml-program – in a breaking manner. H breaks the program into the point it appears until some event occurs or a time period expire. Then program continues from next instruction after H.
-	'H' instruction has the following different forms:
+### 9. Halt
+
+**'H'** may appear as single command or as a prefix (from Halt) in front of a command. It provides a whole new way to write an ml-program – in a breaking manner. H breaks the program into the point it appears until some event occurs or a time period expire. Then program continues from next instruction after H.
+
+'H' instruction has the following different forms:
 9.1  H	a pure 'H' instruction halts current Job forever and only another running Job may resume it (about Jobs we will talk in next point) or a program restart from console is performed.
 
 9.2  HT{period s/m}		#Halt&Wait a time period
 
-9.3  H?expression			#Halt&Wait for an event
+9.3  H?expression		#Halt&Wait for an event
 
-9.4  HT{period s/ms}?expr. 	#Halt&Wait a time period for an event (no delimiter and no 					space between '}' and '?')
-	As you may predict it makes no sense in 9.3 to add an 'else' while doing so our program never stops here – the expression will be either TRUE or FALSE. But we can have such a record:
+9.4  HT{period s/ms}?expr. 	#Halt&Wait a time period for an event (no delimiter and  
+                                 no space between '}' and '?')
+
+As you may predict it makes no sense in 9.3 to add an 'else' while doing so our program never stops here – the expression will be either TRUE or FALSE. But we can have such a record:
+
 	9.3a	H?expression :operator,operator, ...;	which will fire if NOT(expression) happens.
 Don't forget the delimiter or space after expression before ':'!
 
-	In opposite 9.4 often has an 'else' state, which will be executed when the time expires and expression is still FALSE.
+In opposite 9.4 often has an 'else' state, which will be executed when the time expires and expression is still FALSE.
+
 	9.4a	HT{10 s}?I1 O1=0:O1=1;	#if until 10 s. I1 become 1 clear O1, if not - set O1after
 Let's try the following line:
 
-O=3,O{12,13},I{4,5},HT{10 s}?I1 O1=0:O2=0;
+    O=3,O{12,13},I{4,5},HT{10 s}?I1 O1=0:O2=0;
 
-O=3		means set O1&O2 initial High (not lit LEDs)
-O{12,13} 	in case you have restarted your board meanwhile, arrange pins 12,13 as outputs,
+    O=3		means set O1&O2 initial High (not lit LEDs)
+    O{12,13} 	in case you have restarted your board meanwhile, arrange pins 12,13 as outputs,
 		otherwise adds nothing new
-I{4,5} 		same for inputs
-HT{10 s}?I1 	wait 10 s to click I1(pin 4) high
-if clicked	lit up LED1
-if time expires without I1 clicked lit up LED2
+    I{4,5} 		same for inputs
+    HT{10 s}?I1 	wait 10 s to click I1(pin 4) high
+    if clicked	lit up LED1
+    if time expires without I1 clicked lit up LED2
 
 Run this line several times clicking or not switch at I1. Clean and nice isn't it?
 As this is a console-run, typing during line execution will abort current line execution in unknown state.  
 
 
-10. mul program
+### 10. mul program
 
-	This is a simple mul program 'blinkyH.ml' developed from last console line in 9 written in 'halting' manner.
+This is a simple mul program 'blinkyH.ml' developed from last console line in 9 written in 'halting' manner.
 	
-O=3,O{12,13},I{4,5}			# initial block
-J1					# Job1 entry point
-H?I1 O1=0,O2=1			# halt&wait if set I1, lit up LED1, not lit LED2
-HT{5 s} O1=1,O2=0			# halt for 5 sec. Then change LEDs state
-HT{5 s} O=3				# halt for 5 sec. turn them off
-E					# End of job. Loop to J1
+    O=3,O{12,13},I{4,5}			# initial block
+    J1					# Job1 entry point
+    H?I1 O1=0,O2=1			# halt&wait if set I1, lit up LED1, not lit LED2
+    HT{5 s} O1=1,O2=0			# halt for 5 sec. Then change LEDs state
+    HT{5 s} O=3				# halt for 5 sec. turn them off
+    E					# End of job. Loop to J1
 
-	The program consists of initial block, which executes just once at the beginning of the program execution. Here we set some initial parameters to initiate jobs.
-	Then follows a Job1 block – from J1 to E. This one will be executed as a continuous loop. A job may have several E from different lines but just one entry point in our example – J1 written at the beginning of a line. This causes every E to loop back to J1. If E is not found, your program will try to go outside program length and stop with error.
+The program consists of initial block, which executes just once at the beginning of the program execution. Here we set some initial parameters to initiate jobs.  
+Then follows a Job1 block – from J1 to E. This one will be executed as a continuous loop. A job may have several E from different lines but just one entry point in our example – J1 written at the beginning of a line. This causes every E to loop back to J1. If E is not found, your program will try to go outside program length and stop with error.  
 
-Several words about writing style:
-Be sure that you press ENTER after the last 'E' at the last line when writing a program otherwise it will not be read as valid one!
- Naturally we may write first line as 3 one:
-O=3
-O{12,13}
-I{4,5}
-	This gives us nothing but wasted space with these 3 lines as in little processors we are limited to 127 lines in overall. Better to use one line instead.
-Basically we are able to write the whole program as it follows on the next two lines.
+Several words about writing style:  
+Be sure that you press ENTER after the last 'E' at the last line when writing a program otherwise it will not be read as valid one!  
+Naturally we may write first line as 3 one:  
 
-O=3,O{12,13},I{4,5}
-J1,H?I1 O1=0,O2=1,HT{5 s} O1=1,O2=0,HT{5 s} O=3,E 	#do one cycle and check I1
+    O=3
+    O{12,13}
+    I{4,5}
+
+This gives us nothing but wasted space with these 3 lines as in little processors we are limited to 127 lines in overall. Better to use one line instead.  
+Basically we are able to write the whole program as it follows on the next two lines.  
+
+    O=3,O{12,13},I{4,5}
+    J1,H?I1 O1=0,O2=1,HT{5 s} O1=1,O2=0,HT{5 s} O=3,E 	#do one cycle and check I1
 
 Don't worry – it will work just fine. But in smallest mul- usable 8-bit Pic-processor we have only 512 bytes RAM so the one line length is limited to 32 bytes, at 16-bit ones – to 256 bytes and in 32-bit – to 512 bytes in common case.
-So write your mul-program in such way you will be able to read and understand it a month later.
-In overall, a mul-program has the following structure:
+So write your mul-program in such way you will be able to read and understand it a month later.  
+In overall, a mul-program has the following structure:  
 
-'initial block'						(10.1)
-….......
-J1
-….
-E
-J2
-….
-E
-...........
-….......
-J15			# may vary according to processor specifications from a single Job to 7,15 ...
-…
-E
-	Job 0 is console dedicated and hence should not be used in a user-program. How a mul-program does job? After start it fills job-pointers in mul-stack (usually 8-steps deep see mul.c) in such a way that Job 0 points to first found job which points to next found etc. and the last one points back to Job 0. So as your Jobs appear in your program, this way they will be executed no matter what number they have. At first mul executes once 'initial block' and then runs through all the Jobs from first to last at once, next again through all the Jobs from first to last etc. At the end of each cycle, mul returns processor to the main program in order for it to do its role, then the main program calls mul again. If a Job halts and waits, it does not block the program rather shifts execution to its next Job. The user has the feeling that all the jobs run simultaneously. In a multi-processor system jobs may run indeed simultaneously.
-To resume a suspended job write:
-J2=1
-To stop an active job:
-J1=0
+    'initial block'						(10.1)
+     ...
+     J1
+     ...
+     E
+     J2
+     ...
+     E
+     ...
+     ...
+     J15			# may vary according to processor specifications from a single Job to 7,15 ...
+     ...
+     E
+
+Job 0 is console dedicated and hence should not be used in a user-program. How a mul-program does job? After start it fills job-pointers in mul-stack (usually 8-steps deep see mul.c) in such a way that Job 0 points to first found job which points to next found etc. and the last one points back to Job 0. So as your Jobs appear in your program, this way they will be executed no matter what number they have. At first mul executes once 'initial block' and then runs through all the Jobs from first to last at once, next again through all the Jobs from first to last etc. At the end of each cycle, mul returns processor to the main program in order for it to do its role, then the main program calls mul again. If a Job halts and waits, it does not block the program rather shifts execution to its next Job. The user has the feeling that all the jobs run simultaneously. In a multi-processor system jobs may run indeed simultaneously.  
+To resume a suspended job write:  
+
+    J2=1
+
+To stop an active job:  
+
+    J1=0
+
 This will reset job's stack pointer to initial, since job may be currently in a subroutines execution.
 To check if a job is active or halted write:
-!J1
-0	- Job halted
-1	- Job active
-Including 'J1' in an expression sometimes may confuse you while you may set J1=1, but after J1 gets to a Halt instruction J1 will be at 0 as the job is halted itself.
-	When writing a mul program keep in mind that you are not allowed to keep program in an  infinite loop, until you do some job. That is why mul does not use for{}-command  defined, instead you are encouraged to do a larger job at several small parts program cycles. Those who are familiar with RTOS know what I'm talking about. At some platforms where mul runs at top (ESP8266, SIM900) you have a limit of several milliseconds (for ESP 10mS) to own processor. This time must be enough for mul to run across all the Jobs you give it, plus all the checks and sets it has to make.
-	So definitely writing an ml-program in a halting-manner is good as each job makes just a single check and then shifts to the next job.
-	Same work can be done in a non-halting-manner. Next example names 'blinky.ml'
+
+    !J1
+    0	- Job halted
+    1	- Job active
+
+Including 'J1' in an expression sometimes may confuse you while you may set J1=1, but after J1 gets to a Halt instruction J1 will be at 0 as the job is halted itself.  
+When writing a mul program keep in mind that you are not allowed to keep program in an  infinite loop, until you do some job. That is why mul does not use for{}-command  defined, instead you are encouraged to do a larger job at several small parts program cycles. Those who are familiar with RTOS know what I'm talking about. At some platforms where mul runs at top (ESP8266, SIM900) you have a limit of several milliseconds (for ESP 10mS) to own processor. This time must be enough for mul to run across all the Jobs you give it, plus all the checks and sets it has to make.  
+So definitely writing an ml-program in a halting-manner is good as each job makes just a single check and then shifts to the next job.  
+Same work can be done in a non-halting-manner. Next example names 'blinky.ml'
  
-O=3,O{12,13},I{4,5}
-F1=1					# we need this flag to catch I1 rising front
-J1
-?I1*F1 F1=0,O1=0,O2=1,T1{2 s}	# clear F1 to not execute this row until next cycle
-?T1 T1=0,O1=1,O2=0,T2{2 s}	#if T1 expire, clear T1 flag set Outs and start T2
-?T2 T2=0,O=3,F1=1			#if T2 expire, clear its flag, Outs and set F1 to enable row 4
-E					# be sure that a ”\r\n” presents at the end of this row!
+    O=3,O{12,13},I{4,5}
+    F1=1				# we need this flag to catch I1 rising front
+    J1
+    ?I1*F1 F1=0,O1=0,O2=1,T1{2 s}	# clear F1 to not execute this row until next cycle
+    ?T1 T1=0,O1=1,O2=0,T2{2 s}	        # if T1 expire, clear T1 flag set Outs and start T2
+    ?T2 T2=0,O=3,F1=1			# if T2 expire, clear its flag, Outs and set F1 to enable row 4
+    E					# be sure that a ”\r\n” presents at the end of this row!
 
-	As you see this is not the case of using non-halting-manner to write mul program as every pass will do all the line's checks to decide what to do. Nevertheless sometimes this is the right if not the only way to write a mul program. I advise you to load and trace this program (see 12) to better understand the mul-program processing.
+As you see this is not the case of using non-halting-manner to write mul program as every pass will do all the line's checks to decide what to do. Nevertheless sometimes this is the right if not the only way to write a mul program. I advise you to load and trace this program (see 12) to better understand the mul-program processing.  
 
-11. Loading the program
-	Connect your board to PC, run your favorite Terminal program (9600/8N1) switch ON Caps lock and type “!V1” press ENTER. You should receive a '0' (if V1 not set yet) indicating that connection is OK. If not – check if your Terminal program sends “\r\n” at ENTER press.
-	Once you are able to communicate with your board, type W”main.ml” (from Write):
+### 11. Loading the program
+
+Connect your board to PC, run your favorite Terminal program (9600/8N1) switch ON Caps lock and type “!V1” press ENTER. You should receive a '0' (if V1 not set yet) indicating that connection is OK. If not – check if your Terminal program sends “\r\n” at ENTER press.  
+Once you are able to communicate with your board, type W”main.ml” (from Write):
+
 W”main.ml”
 >
-	You are given a prompt, wait up to 30 sec. to start loading program. This timer restarts every time a new line is entered, so you may simply type program line by line. If you miss - a 'W stopped' message appears and program load aborts, living your old program as is. Last is not the case if mul compilation was done using directive '#define USE_ROM_PRG' in some small processors, as they load and save program line by line in EEPROM then load and execute it from there line by line.
-if you use a Hyper Terminal, send your program as 'Text file', at the end of the sending press <mcZ> to inform the loader that loading is ending (hold down Ctrl key and press Z).
-If you use MySerial right click in 'Type here', choose 'Send File' choose file in dialog and it will be sent. Then type '0x1a' (x-must be lower case, 'a' may be 'A') and press ENTER, as symbol 0x1A = ASCII(Ctrl_Z)=26 decimal.
+
+You are given a prompt, wait up to 30 sec. to start loading program. This timer restarts every time a new line is entered, so you may simply type program line by line. If you miss - a 'W stopped' message appears and program load aborts, living your old program as is. Last is not the case if mul compilation was done using directive '#define USE_ROM_PRG' in some small processors, as they load and save program line by line in EEPROM then load and execute it from there line by line.  
+if you use a Hyper Terminal, send your program as 'Text file', at the end of the sending press <mcZ> to inform the loader that loading is ending (hold down Ctrl key and press Z).  
+If you use MySerial right click in 'Type here', choose 'Send File' choose file in dialog and it will be sent. Then type '0x1a' (x-must be lower case, 'a' may be 'A') and press ENTER, as symbol 0x1A = ASCII(Ctrl_Z)=26 decimal.  
 To omit Ctrl_Z sending at end, first check the file length(for example 72) you'll try to send and write:
 
 W”main.ml”,72			# instead  of   W”main.ml” to stop after length reached
 	
-	Any case you should receive a message
+Any case you should receive a message  
 
 Load end!
 
 Type a R”main.ml” (from Read) and you'll get something like next:
 
-used 6 lines 72 mem
-from 128 lines 4096 mem
-O=3,O{12,13},I{4,5}	
-J1
-H?I1 O1=0,O2=1
-HT{5 s} O1=1,O2=0
-HT{5 s} O=3
-E
+    used 6 lines 72 mem
+    from 128 lines 4096 mem
+    O=3,O{12,13},I{4,5}	
+    J1
+    H?I1 O1=0,O2=1
+    HT{5 s} O1=1,O2=0
+    HT{5 s} O=3
+    E
 
-	Type G (from Go) and your program will run. Setting I1(pin 4) to High will do one cycle and back to I1 check.
-	Now is the right time to say a couple of words for:
+Type G (from Go) and your program will run. Setting I1(pin 4) to High will do one cycle and back to I1 check.  
+Now is the right time to say a couple of words for:
 
-12. Console commands
-	As you might have guessed you are allowed to execute all the mul commands from console. Except jobs J1..J(last index you may use), as their pointers are set at ml-program load and initialization.
-	You may use the following one-letter commands:
-W	- Write a file to processor (see 20. File Handling)
-R	- Read a file loaded in processor
-L	- Give a file system list
-G	- Go. Start program execution from current point (after B) or from beginning (after E)
-B	- Break program
-X	- eXecute one step and break
-E	- Ends program execution.
-Q	- Query files system available space
+### 12. Console commands
 
-	Those commands are very useful when debugging an ml-program. You may test it. Take in account that if program is halted waiting an event or a timer, it will break after Halt ends so wait patiently if HT{} or raise an event if H?. The state of art will come after we get familiar with the rest of mul-commands.
+As you might have guessed you are allowed to execute all the mul commands from console. Except jobs J1..J(last index you may use), as their pointers are set at ml-program load and initialization.  
 
-		13. Jumps and Subroutines	
-	In you program you may use jumps to move to a specific line. Use 'G' (from 'goto') following by a line number to go to. Be aware that currently G-command uses only absolute and relative line-numbers and not supports labels. That is why you must pay attention when adding and removing a line since this will affect some line-numbers and may lead to inappropriate jump to a wrong line. An example to jump to line 4 if F1=1 is shown below:
+	**You may use the following one-letter commands:**
+    W	- Write a file to processor (see 20. File Handling)
+    R	- Read a file loaded in processor
+    L	- Give a file system list
+    G	- Go. Start program execution from current point (after B) or from beginning (after E)
+    B	- Break program
+    X	- eXecute one step and break
+    E	- Ends program execution.
+    Q	- Query files system available space
 
-	?F1 G4;					(13.1)	
+Those commands are very useful when debugging an ml-program. You may test it. Take in account that if program is halted waiting an event or a timer, it will break after Halt ends so wait patiently if HT{} or raise an event if H?. The state of art will come after we get familiar with the rest of mul-commands.  
+
+### 13. Jumps and Subroutines	
+
+In you program you may use jumps to move to a specific line. Use 'G' (from 'goto') following by a line number to go to. Be aware that currently G-command uses only absolute and relative line-numbers and not supports labels. That is why you must pay attention when adding and removing a line since this will affect some line-numbers and may lead to inappropriate jump to a wrong line. An example to jump to line 4 if F1=1 is shown below:
+
+    ?F1 G4;					(13.1)	
 
 You can't use a loop back to line yourself in order to wait an event. For example suppose we write the following for line 2:
 
-?I4*I5 O5=1:G2;					(13.2)
+    ?I4*I5 O5=1:G2;					(13.2)
 
 meaning 'if I4*I5=1 set O5: else loop back to wait'. This will cause an 'infinite loop' in your program because all the processor time will be consumed from this line and no other jobs will be executed. Better use a Halt instruction
 
-H?I4*I5 O5=1
+    H?I4*I5 O5=1
 
 But you may jump into the same line if a Halt instruction presents in it, as when a Job Halted mul shifts to next Job available. For example:
 
-?V1<V2 !V1,HT{1 s},V1=V1+1,G+0:E;
+    ?V1<V2 !V1,HT{1 s},V1=V1+1,G+0:E;
 
-As you see you are allowed to use calculated Goto (see 1. General Rules).
+As you see you are allowed to use calculated Goto (see 1. General Rules).  
 
-If some part of the code appears more than once in a ml-program you may prefer to use a subroutine using command 'C' (from 'call') and a line number.
+If some part of the code appears more than once in a ml-program you may prefer to use a subroutine using command 'C' (from 'call') and a line number.  
 
-	?F1 C4;					(9.3)
+    ?F1 C4;					(9.3)
 
 Similar to G-command, C-command uses absolute or relative line numbers. All variables used in a subroutine are global that is changing variables value in a subroutine reflects in a change in its value in global. Subroutines should be written next to the last line of the main loop. No need for a subroutine mark at the beginning of subroutine block but there must be one or several 'E'  in the subroutine, which will instruct the interpreter to return to the next command after the called instruction. Example – Vcount.ml:
 
-V1=0
-J1
-V2=10,B(V2=10),V1=0,C+3			# set limit to 10, then call count subroutine
-V2=20,V1=0,C+2				# set limit to 20, then call count subroutine
-J1=0						# kill job 1
-?V1<V2 !"V1=%adV1",HT{1,s},V1=V1+1,G+0:E;
+    V1=0
+    J1
+    V2=10,B(V2=10),V1=0,C+3			# set limit to 10, then call count subroutine
+    V2=20,V1=0,C+2				# set limit to 20, then call count subroutine
+    J1=0						# kill job 1
+    ?V1<V2 !"V1=%adV1",HT{1,s},V1=V1+1,G+0:E;
 
-14. Halt and breaking instructions
+### 14. Halt and breaking instructions
+
 	'Q' instruction Quits executing of current line and shifts to the next one
 	'H' instruction (from Halt) we discussed in 9.
 	'B' instruction is used to set a control break point for debug purpose. It has 2 forms:
-a pure 'B' breaks the program in current point and using command line you may explore the state of the program variables in the current moment
-'B(condition)' performs a 'conditional break' if the 'condition' is true. Ex: B(I4>0),
-	After debugging and fine tuning a program, all the break points should be removed!
-	'Z' instruction will cause reboot of your system. Used when a new main.ml is uploaded to start it. See 20 - near end for more info.
+            * a pure 'B' breaks the program in current point and using command line you may explore the state of the  
+              program variables in the current moment
+            * 'B(condition)' performs a 'conditional break' if the 'condition' is true. Ex: B(I4>0),
+	      After debugging and fine tuning a program, all the break points should be removed!
+	'Z' instruction will cause reboot of your system. Used when a new main.ml is uploaded to start it. See 20 - near 
+            end for more info.
 
-	15. D-DateTime
-	As every real-time working device with respect to itself mul has a real-time Clock. To derive them you may use the next commands:
-D0	- Year (last 2 digits)
-D1	- Month
-D2	- Day
-D3	- hour
-D4	- min
-D5	- sec*4
-D6	- Day of  Week
+### 15. D-DateTime
 
-And corresponding commands to set them to look as D0=15,D1=12,D2=31,...
-D6 	is calculated from Date and there is no sense to set it.
+As every real-time working device with respect to itself mul has a real-time Clock. To derive them you may use the next commands:
 
-	16. Strings
-	If you are a beginner skip Strings and Pipes as they require more powerful processor, good programming skills and they are not even present in light ml-versions for small processors. Return to them when you are fluent in mul.
+    D0	- Year (last 2 digits)
+    D1	- Month
+    D2	- Day
+    D3	- hour
+    D4	- min
+    D5	- sec*4
+    D6	- Day of  Week
 
-	Strings in ml are in fact binary buffers of unsigned chars, so they chars may contain any values from 0 to 255 included. They are dedicated to exchange and store data in an ordered way and are used close to Pipes, which we comment later.
-	A string in ml is defined with letter '$' and index from 1 to RANGE-1 (i.e. 7,15,31..). These indexes may be an (expression) as described in 1. General Rules. The length of a string depends on the variable’s '$len' value defined in 'globals.h'. It's processor specific and can vary with processor memory available from 32 to 256, 512, 1024 chars. The positions for chars in a string enumerates from 1, i.e. 'one based'.
-	To fill a string with data we use '=' and a couple of sentences concatenated with '+'. For example:
+And corresponding commands to set them to look as 
+
+    D0=15,D1=12,D2=31,...
+
+D6 	is calculated from Date and there is no sense to set it. 
+
+### 16. Strings
+
+If you are a beginner skip Strings and Pipes as they require more powerful processor, good programming skills and they are not even present in light ml-versions for small processors. Return to them when you are fluent in mul.  
+
+Strings in ml are in fact binary buffers of unsigned chars, so they chars may contain any values from 0 to 255 included. They are dedicated to exchange and store data in an ordered way and are used close to Pipes, which we comment later.  
+A string in ml is defined with letter '$' and index from 1 to RANGE-1 (i.e. 7,15,31..). These indexes may be an (expression) as described in 1. General Rules. The length of a string depends on the variable’s '$len' value defined in 'globals.h'. It's processor specific and can vary with processor memory available from 32 to 256, 512, 1024 chars. The positions for chars in a string enumerates from 1, i.e. 'one based'.  
+To fill a string with data we use '=' and a couple of sentences concatenated with '+'. For example:
 
 	$1=”MyData:”+” %4ad(A1+100) ”+$2+”\r\n”			(16.1)
 
@@ -831,153 +876,179 @@ As you see we can use
 another string or parts from another string (see 17.String operations)
 a variable with format %.... in front, which presents 'variable_value.ToString'. May be an expression of variables
 
-	For a plain text – you must escape “ and % by putting a backslash in front of it \”,\%. Additionally you may insert CrLf at line end by using \r\n. No other control characters. But you may insert them as ASCII value as 'horizontal tab' =%d9 (ASCII(9).
-	When you want to add a number or numerical value of a variable you have to use format prefixes which instruct interpreter how to represent them in your string.
-Prefix starts with
-%
-2 			an integer, which sets how many positions to occupy the number,
-d,x,ad,ax,aX		decimal, hexadecimal, ASCII decimal, ASCII hex, ASCII hex-big letters
-123, 0x234, V1, or {V1,0xff,V3}	a single  digit or var, or a{ list} of variables
+For a plain text – you must escape “ and % by putting a backslash in front of it \”,\%. Additionally you may insert CrLf at line end by using \r\n. No other control characters. But you may insert them as ASCII value as 'horizontal tab' =%d9 (ASCII(9).  
+When you want to add a number or numerical value of a variable you have to use format prefixes which instruct interpreter how to represent them in your string.
+
+    Prefix starts with
+    %
+    2 			                an integer, which sets how many positions to occupy the number,
+    d,x,ad,ax,aX		        decimal, hexadecimal, ASCII decimal, ASCII hex, ASCII hex-big letters
+    123, 0x234, V1, or {V1,0xff,V3}	a single  digit or var, or a{ list} of variables
+
 If you do not use {list}, be sure to put ',' or space after the variable; if use an expression – put it in ()
-for example %ad(V1*4+V2).
+for example 
+
+    %ad(V1*4+V2).
 
 If you are not sure what is the difference between decimal, hexadecimal, ASCII decimal, ASCII hex, ASCII hex-big letters, you may see what happens if you write a string in different formats. Best switch your MySerial to 'HEX' and send the following:
 
-!”%4d1234”
-!”%4ad1234”
-!”%4x0x1a2b”
-!”%4ax0x1a2b”
-!”%4aX0x1a2b”
-Commands that have an 'a' after %4 may be seen when switching to ASCII too.
-When you do not want to fix number's length, you may omit the digit after %, so the numbers will be printed 'as is'. Try:
+    !”%4d1234”
+    !”%4ad1234”
+    !”%4x0x1a2b”
+    !”%4ax0x1a2b”
+    !”%4aX0x1a2b”
 
-!”%ad1234”
-!”%ad123”
+Commands that have an 'a' after %4 may be seen when switching to ASCII too.  
+When you do not want to fix number's length, you may omit the digit after %, so the numbers will be printed 'as is'.   Try:
 
-Very important: when you write hex numbers always write 'a','b','c','d','e','f' in low case otherwise you may get in trouble: can you explain what 0xA2 is – the hex number 0xa2 or Analog input 2 taken as hex value?
+    !”%ad1234”
+    !”%ad123”
+
+**Very important:** when you write hex numbers always write 'a','b','c','d','e','f' in low case otherwise you may get in trouble: can you explain what 0xA2 is – the hex number 0xa2 or Analog input 2 taken as hex value?
 
 One advise: when you include numbers as hex (prefix x,ax) – write them into the list in hex, if as dec (prefix d,ad)– write them into the list in dec. Then they appear in the string 'as is'.
 
 Take into account that if you reserve lower lenght space for a long number you will cut the leading numbers:
 
-!”%2ax0x1234”		# will produce 33 34 (in ASCII '34')
+    !”%2ax0x1234”		# will produce 33 34 (in ASCII '34')
 
 
 
-17. String operations
-	There are the following string operations in ml:
+### 17. String operations
 
-$1+$2		concatenate, result is $=$1+$2 in that order. This operation is lowest priority among  		all the string operations!
-$1=$2		written in an expression   means 'compare', result is a digit=1 if $1=$2, 0 else
-$1/$2		find $2 in $1		result is a digit=0 if not found, position N in $1 after $2 else
-$1/number	check element		result is a digit= ASCII at pos.=number
-$1[number	cut tail			result is a $=$1 without elements from 'number' incl. to the end
-$1[		cut trailing control symbols
-$1]number	cut leading		result is a $=$1 from 'number' incl. to the end
-$1]		cut leading control symbols
-$1][ or $1[]	cut leading and trailing control symbols
-number*$1( or $1*number)		result is same $ if number<>0, 'nothing' else
-_$1		length			result is a number=length of $1 in bytes
+There are the following string operations in ml:
 
-	Some examples will be more useful than any explanations:
-Suppose $1=”123456”, $2=”34”
+    $1+$2	concatenate, result is $=$1+$2 in that order. This operation is lowest priority among all the  
+                string operations!
+    $1=$2	written in an expression   means 'compare', result is a digit=1 if $1=$2, 0 else
+    $1/$2	find $2 in $1		result is a digit=0 if not found, position N in $1 after $2 else
+    $1/number	check element		result is a digit= ASCII at pos.=number
+    $1[number	cut tail			result is a $=$1 without elements from 'number' incl. to the end
+    $1[		cut trailing control symbols
+    $1]number	cut leading		result is a $=$1 from 'number' incl. to the end
+    $1]		cut leading control symbols
+    $1][ 
+                or  
+    $1[]	cut leading and trailing control symbols
+    number*$1
+                or  
+    $1*number)	result is same $ if number<>0, 'nothing' else
+    _$1		length			result is a number=length of $1 in bytes
 
-!$1+$2											(17.1)
-12345634
+Some examples will be more useful than any explanations:
 
-!($1=$2)	#must be in parenthesis, otherwise means 'make $1 equal to $2'	(17.2)
-0		( not equal)
+    Suppose $1=”123456”, $2=”34”
+
+    !$1+$2											(17.1)
+    12345634
+
+    !($1=$2)	#must be in parenthesis, otherwise means 'make $1 equal to $2'	(17.2)
+    0		( not equal)
 
 I will like to draw you attention to the next command 'found string in string' as it differs from common similar find commands in other languages:
 
-!($1/$2)										(17.3)
-5
-	The result if $2 found in $1 will show 1-based index right next of position where $2 ends in $1, zero else.
-	$2=34 was found to start at pos. 3 in $1 (1-based order!) +2 is the length (_$2 =2) of the searched string  = 5 so the result gives the position right after match is found!
-	Why is it done in such way? Because when looking for a match we usually are interested in the content after that match for example:
-$1=”1234V1=111Test” we would like to extract value of V1 send to us through some interface. In C we should find where “V1=” is, then add length of “V1=” which is 3 then convert to integer the following. In mul the same is done in this way:
+    !($1/$2)										(17.3)
+    5
 
-V1=$1]$1/”V1=”	# find “V1=” in $1, get all after “=” to the end $1, and try to convert to int V1
+The result if $2 found in $1 will show 1-based index right next of position where $2 ends in $1, zero else.  
+
+    $2=34
+
+was found to start at pos. 3 in $1 (1-based order!) +2 is the length (_$2 =2) of the searched string  = 5 so the result gives the position right after match is found!  
+Why is it done in such way? Because when looking for a match we usually are interested in the content after that match for example:
+
+    $1=”1234V1=111Test” 
+
+we would like to extract value of V1 send to us through some interface. In C we should find where “V1=” is, then add length of “V1=” which is 3 then convert to integer the following. In mul the same is done in this way:
+
+    V1=$1]$1/”V1=”	# find “V1=” in $1, get all after “=” to the end $1, and try to convert to int V1
 
 Put a '!' left most to direct print V1 or type !V1 after above command to see the result:
-111
+
+    111
 
 Keep in mind that conversion is always done at base 10 i.e. decimal. If you prefer to convert to base  16 put a '0x' in front of string or string expression. You should put an expression containing sum of strings in  parenthesis. Example:
 
-V1=0x$1]3
-V1=0x($1+$2)
+    V1=0x$1]3
+    V1=0x($1+$2)
 
 If the searched string was not found in $1 then we get V1=0. Try
 
-!V1=$1]$1/”V2=”
-0
+    !V1=$1]$1/”V2=”
+    0
 
-$1[5		# =1234	cut tail from 5 incl.						(17.4)
-$1]3		# =3456	cut leading up to 3						(17.5)
-$1[		# cut trailing control symbols
-$1]		# cut leading control symbols
-
-F1*$1		# =123456 if F1<>0, $1=empty if F1=0					(17.6)
-_$1		# =6		length of $1 is 6 bytes						(17.7)
+    $1[5	# =1234	cut tail from 5 incl.						(17.4)
+    $1]3	# =3456	cut leading up to 3						(17.5)
+    $1[		# cut trailing control symbols
+    $1]		# cut leading control symbols
+    F1*$1	# =123456 if F1<>0, $1=empty if F1=0					(17.6)
+    _$1		# =6		length of $1 is 6 bytes					(17.7)
 
 String operations are executed 'from left to right'. If an operation is not possible, then the first possible is executed and process restarts from leftmost. Finally will be done the sum of string parts.  This gives the opportunity to write such expressions:
+
 	$1[$1/$2
+
 As $1[$1 is not defined as valid operations, we move to next:
+
 	$1/$2=5	(see 17.3)
+
 Now we start from left and this is:
+
 	$1[5		(see 17.4)
+
 which makes sense and gives a $=1234
-Naturally, when such order does not work for you, use parenthesis to reorder operations. Additionally, you are allowed to use any kind of operations mixed – arithmetic, logic, strings as long as you know what you are doing. ml will try to do its best to understand you and will give an answer. As mul gives errors rarely, sometimes that result might not be what you might have expected. 
+Naturally, when such order does not work for you, use parenthesis to reorder operations. Additionally, you are allowed to use any kind of operations mixed – arithmetic, logic, strings as long as you know what you are doing. ml will try to do its best to understand you and will give an answer. As mul gives errors rarely, sometimes that result might not be what you might have expected.   
 The operations '[' and ']' may get you confused at first, as if $1=”123456”, then
 
-$1[1 will give 'nothing' as well as $1[0, and $1[_$1 will give $1 without last element
+    $1[1      # will give 'nothing' as well as $1[0, and $1[_$1 will give $1 without last element
 
 and
 
-$1]1 will give the same string and $1]_$1 will give the last element of $1 (i.e. 6).
+    $1]1      # will give the same string and $1]_$1 will give the last element of $1 (i.e. 6).
 
 
 But they are very useful in string manipulation. Suppose you have a stream received in a string($1) and know that a flag(0xFF) marks the beginning of a phrase. Executing:
 
-$1=$1]$1/”%x0xff”
+    $1=$1]$1/”%x0xff”
 
 will find first 0xFF mark in $1 and cut leading garbage and mark and copy the rest of the string back to $1.
 Now if phrase ends with “\r\n” and you don't need them executed
 
-$1[						# remove trailing control chars
+    $1[						# remove trailing control chars
 
-	If you know, that a phrase ends with “\r\n” you may get pure data including trailing control symbols by:
+If you know, that a phrase ends with “\r\n” you may get pure data including trailing control symbols by:
 
-$2=$1[$1/”%x{13,10}”	or	$2=$1[$1/”\r\n”
+    $2=$1[$1/”%x{13,10}”	or	$2=$1[$1/”\r\n”
 
-	Expressions like 17.6 gives you the opportunity to dynamically compose different strings according to the current conditions or variable values.
+Expressions like 17.6 gives you the opportunity to dynamically compose different strings according to the current conditions or variable values.
 
-	$2=$1+(A1>1200)*$2
+    $2=$1+(A1>1200)*$2
 
 When you perform string operation on strings, the strings themselves do not change unless you decide to do so:
-$1=$1[3
+
+    $1=$1[3
+
 will replace $1 with result on the right side.
 
-18. U-Units
+### 18. U-Units
 
-	Performs initialization of a peripheral unit to work in the appropriate way. Operations:
+Performs initialization of a peripheral unit to work in the appropriate way. Operations:
 
 	U<u-num>{type, sub-type, intf_num, ...parameters...}			(18.1)
+
 where:
 
-u-num 			- number of unit to deal with. You may assign any value from 1 to defined with INTERFACES_NUM-1 which is set according to processor specifics.
-U0 is opened upon mul-init procedure as default console (usually serial) interface;
-U15 or U(INTERFACES_NUM-1)  is file type interface opened upon mul-init as main.ml program containing file. Why – we will see in 20.
-So the users can use the rest 1...14 indexes.
+    u-num 		- number of unit to deal with. You may assign any value from 1 to defined with INTERFACES_NUM-1 
+
+which is set according to processor specifics.  
+U0 is opened upon mul-init procedure as default console (usually serial) interface;  
+U15 or U(INTERFACES_NUM-1)  is file type interface opened upon mul-init as main.ml program containing file. Why – we will see in 20.  
+So the users can use the rest 1...14 indexes.  
 
 type & sub-type	- have to be one of the following:
 
-type
-
-sub-type
-
-1
-Serial
+type    sub-type
+1  Serial
 1
 UART/RS232
 
