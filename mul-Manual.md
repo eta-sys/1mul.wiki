@@ -638,24 +638,26 @@ Before we write a mul program let's get familiar with one more command.
 
 **'H'** may appear as single command or as a prefix (from Halt) in front of a command. It provides a whole new way to write an ml-program – in a breaking manner. H breaks the program into the point it appears until some event occurs or a time period expire. Then program continues from next instruction after H.
 
-'H' instruction has the following different forms:
-9.1  H	a pure 'H' instruction halts current Job forever and only another running Job may resume it (about Jobs we will talk in next point) or a program restart from console is performed.
+    'H' instruction has the following different forms:
+     9.1  H	a pure 'H' instruction halts current Job forever and only another running Job may resume it 
+                (about Jobs   we will talk in next point) or a program restart from console is performed.
 
-9.2  HT{period s/m}		#Halt&Wait a time period
+     9.2  HT{period s/m}		# Halt&Wait a time period
 
-9.3  H?expression		#Halt&Wait for an event
+     9.3  H?expression		        # Halt&Wait for an event
 
-9.4  HT{period s/ms}?expr. 	#Halt&Wait a time period for an event (no delimiter and  
-                                 no space between '}' and '?')
+     9.4  HT{period s/ms}?expr. 	# Halt&Wait a time period for an event (no delimiter and  
+                                          no space between '}' and '?')
 
 As you may predict it makes no sense in 9.3 to add an 'else' while doing so our program never stops here – the expression will be either TRUE or FALSE. But we can have such a record:
 
 	9.3a	H?expression :operator,operator, ...;	which will fire if NOT(expression) happens.
-Don't forget the delimiter or space after expression before ':'!
+                 Don't forget the delimiter or space after expression before ':'!
 
 In opposite 9.4 often has an 'else' state, which will be executed when the time expires and expression is still FALSE.
 
 	9.4a	HT{10 s}?I1 O1=0:O1=1;	#if until 10 s. I1 become 1 clear O1, if not - set O1after
+
 Let's try the following line:
 
     O=3,O{12,13},I{4,5},HT{10 s}?I1 O1=0:O2=0;
