@@ -1050,32 +1050,41 @@ So the users can use the rest 1...14 indexes.
 type & sub-type	- have to be one of the following:
 
     **type               sub-type**
+    ----------------------------------------
     1      Serial         1       UART/RS232
     1                     2       UART/RS485
     1                     3       SPI Master
     1                     4       SPI Slave
     1                     5       I2C Master
     1                     6       I2C Slave
+    ---------------------------------------
     2      USB            1       HUB
     2                     2       Device
+    ---------------------------------------
     3      BT             1       Master
     3                     2       Slave
+    ---------------------------------------
     4      GSM            1       Voice call
     4                     2       Video call
     4                     3       CSD
     4                     4       GPRS
     4                     5       SMS
+    ---------------------------------------
     5      WiFi           1       Station
     5                     2       AP
+    ---------------------------------------
     6      Stream         1       File
     6                     2       RAM
     6                     3       Encrypted RAM
     6                     4       Audio
     6                     5       Video
+    ---------------------------------------
     7      NET            1       Station
     7                     2       AP
+    ---------------------------------------
     8      CAN            1       Master
     8                     2       Slave
+    ---------------------------------------
     9      Device         1       Analog Output
     9                     2       PWM
     9                     3       3-phase PWM
@@ -1167,15 +1176,15 @@ if U2 set as type 5 (WiFi)
     P3{2,C,”TCP”,”eta-sys.net”,8080}    # open pipe 3 to U2, as Client, proto, host name, port
 
     !P1                                 # print pipe value 
-    P3{3,12}		                #open Pipe3 as PWM channel to PWM interface 3, use processor pin 12
+    P3{3,12}                            #open Pipe3 as PWM channel to PWM interface 3, use processor pin 12
 
-    P1{2,0}		                # close pipe 1 interface 2
-    P1{0}			        # close pipe 1
+    P1{2,0}                             # close pipe 1 interface 2
+    P1{0}                               # close pipe 1
 
 When closing a pipe we have to point to interface we wont to remove pipe from, as same pipe may be opened at different interfaces simultaneously. This way P1 will still work if open in an other interface too.
 
-    P1=”Test\r\n”		        # send 'Test' to P1 txPipe
-    P1=””	or P1=0;	        # clear P1 txPipe
+    P1=”Test\r\n”                       # send 'Test' to P1 txPipe
+    P1=”” or P1=0;                      # clear P1 txPipe
 
 _**Keep in mind that:**_  
 - string txPipes work in 'append' mode;
@@ -1183,7 +1192,7 @@ _**Keep in mind that:**_
 
 So asking:
 
-    !_P1			        # print length of P1 txPipe
+    !_P1                                # print length of P1 txPipe
 
 will indicate successful sending of message if length=0.
 Nothing else have to be done with txPipe.
