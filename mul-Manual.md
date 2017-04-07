@@ -613,7 +613,7 @@ If a timer is not started, you may use it as a flag, setting and clearing it as 
 You may restart a timer at any time no matter if running or not using such as 8.1
 In order to stop running timer simply restart it with zero time.
 
-	T1{0}							(8.2)
+	T1{0}						(8.2)
 
 will stop Timer 1 and zero T1 flag.
 
@@ -642,11 +642,11 @@ Before we write a mul program let's get familiar with one more command.
      9.1  H	a pure 'H' instruction halts current Job forever and only another running Job may resume it 
                 (about Jobs   we will talk in next point) or a program restart from console is performed.
 
-     9.2  HT{period s/m}		# Halt&Wait a time period
+     9.2  HT{period s/m}                # Halt&Wait a time period
 
-     9.3  H?expression		        # Halt&Wait for an event
+     9.3  H?expression                  # Halt&Wait for an event
 
-     9.4  HT{period s/ms}?expr. 	# Halt&Wait a time period for an event (no delimiter and  
+     9.4  HT{period s/ms}?expr.         # Halt&Wait a time period for an event (no delimiter and  
                                           no space between '}' and '?')
 
 As you may predict it makes no sense in 9.3 to add an 'else' while doing so our program never stops here – the expression will be either TRUE or FALSE. But we can have such a record:
@@ -678,12 +678,12 @@ As this is a console-run, typing during line execution will abort current line e
 
 This is a simple mul program 'blinkyH.ml' developed from last console line in 9 written in 'halting' manner.
 	
-    O=3,O{12,13},I{4,5}			# initial block
-    J1					# Job1 entry point
-    H?I1 O1=0,O2=1			# halt&wait if set I1, lit up LED1, not lit LED2
-    HT{5 s} O1=1,O2=0			# halt for 5 sec. Then change LEDs state
-    HT{5 s} O=3				# halt for 5 sec. turn them off
-    E					# End of job. Loop to J1
+    O=3,O{12,13},I{4,5}                 # initial block
+    J1                                  # Job1 entry point
+    H?I1 O1=0,O2=1                      # halt&wait if set I1, lit up LED1, not lit LED2
+    HT{5 s} O1=1,O2=0                   # halt for 5 sec. Then change LEDs state
+    HT{5 s} O=3                         # halt for 5 sec. turn them off
+    E                                   # End of job. Loop to J1
 
 The program consists of initial block, which executes just once at the beginning of the program execution. Here we set some initial parameters to initiate jobs.  
 Then follows a Job1 block – from J1 to E. This one will be executed as a continuous loop. A job may have several E from different lines but just one entry point in our example – J1 written at the beginning of a line. This causes every E to loop back to J1. If E is not found, your program will try to go outside program length and stop with error.  
@@ -706,7 +706,7 @@ Don't worry – it will work just fine. But in smallest mul- usable 8-bit Pic-pr
 So write your mul-program in such way you will be able to read and understand it a month later.  
 In overall, a mul-program has the following structure:  
 
-    'initial block'						(10.1)
+    'initial block'					(10.1)
      ...
      J1
      ...
@@ -742,12 +742,12 @@ So definitely writing an ml-program in a halting-manner is good as each job make
 Same work can be done in a non-halting-manner. Next example names 'blinky.ml'
  
     O=3,O{12,13},I{4,5}
-    F1=1				# we need this flag to catch I1 rising front
+    F1=1                                # we need this flag to catch I1 rising front
     J1
-    ?I1*F1 F1=0,O1=0,O2=1,T1{2 s}	# clear F1 to not execute this row until next cycle
-    ?T1 T1=0,O1=1,O2=0,T2{2 s}	        # if T1 expire, clear T1 flag set Outs and start T2
-    ?T2 T2=0,O=3,F1=1			# if T2 expire, clear its flag, Outs and set F1 to enable row 4
-    E					# be sure that a ”\r\n” presents at the end of this row!
+    ?I1*F1 F1=0,O1=0,O2=1,T1{2 s}       # clear F1 to not execute this row until next cycle
+    ?T1 T1=0,O1=1,O2=0,T2{2 s}          # if T1 expire, clear T1 flag set Outs and start T2
+    ?T2 T2=0,O=3,F1=1                   # if T2 expire, clear its flag, Outs and set F1 to enable row 4
+    E                                   # be sure that a ”\r\n” presents at the end of this row!
 
 As you see this is not the case of using non-halting-manner to write mul program as every pass will do all the line's checks to decide what to do. Nevertheless sometimes this is the right if not the only way to write a mul program. I advise you to load and trace this program (see 12) to better understand the mul-program processing.  
 
@@ -808,7 +808,7 @@ In you program you may use jumps to move to a specific line. Use 'G' (from 'goto
 
 You can't use a loop back to line yourself in order to wait an event. For example suppose we write the following for line 2:
 
-    ?I4*I5 O5=1:G2;					(13.2)
+    ?I4*I5 O5=1:G2;				(13.2)
 
 meaning 'if I4*I5=1 set O5: else loop back to wait'. This will cause an 'infinite loop' in your program because all the processor time will be consumed from this line and no other jobs will be executed. Better use a Halt instruction
 
@@ -822,15 +822,15 @@ As you see you are allowed to use calculated Goto (see 1. General Rules).
 
 If some part of the code appears more than once in a ml-program you may prefer to use a subroutine using command 'C' (from 'call') and a line number.  
 
-    ?F1 C4;					(9.3)
+    ?F1 C4;					(13.3)
 
 Similar to G-command, C-command uses absolute or relative line numbers. All variables used in a subroutine are global that is changing variables value in a subroutine reflects in a change in its value in global. Subroutines should be written next to the last line of the main loop. No need for a subroutine mark at the beginning of subroutine block but there must be one or several 'E'  in the subroutine, which will instruct the interpreter to return to the next command after the called instruction. Example – Vcount.ml:
 
     V1=0
     J1
-    V2=10,B(V2=10),V1=0,C+3			# set limit to 10, then call count subroutine
-    V2=20,V1=0,C+2				# set limit to 20, then call count subroutine
-    J1=0						# kill job 1
+    V2=10,B(V2=10),V1=0,C+3                     # set limit to 10, then call count subroutine
+    V2=20,V1=0,C+2                              # set limit to 20, then call count subroutine
+    J1=0                                        # kill job 1
     ?V1<V2 !"V1=%adV1",HT{1,s},V1=V1+1,G+0:E;
 
 ### 14. Halt and breaking instructions
@@ -883,9 +883,9 @@ When you want to add a number or numerical value of a variable you have to use f
 
     Prefix starts with
     %
-    2 			                an integer, which sets how many positions to occupy the number,
-    d,x,ad,ax,aX		        decimal, hexadecimal, ASCII decimal, ASCII hex, ASCII hex-big letters
-    123, 0x234, V1, or {V1,0xff,V3}	a single  digit or var, or a{ list} of variables
+    2                                   an integer, which sets how many positions to occupy the number,
+    d,x,ad,ax,aX                        decimal, hexadecimal, ASCII decimal, ASCII hex, ASCII hex-big letters
+    123, 0x234, V1, or {V1,0xff,V3}     a single  digit or var, or a{ list} of variables
 
 If you do not use {list}, be sure to put ',' or space after the variable; if use an expression – put it in ()
 for example 
@@ -912,7 +912,7 @@ One advise: when you include numbers as hex (prefix x,ax) – write them into th
 
 Take into account that if you reserve lower lenght space for a long number you will cut the leading numbers:
 
-    !”%2ax0x1234”		# will produce 33 34 (in ASCII '34')
+    !”%2ax0x1234”                                # will produce 33 34 (in ASCII '34')
 
 
 
@@ -922,20 +922,20 @@ There are the following string operations in ml:
 
     $1+$2	concatenate, result is $=$1+$2 in that order. This operation is lowest priority among all the  
                 string operations!
-    $1=$2	written in an expression   means 'compare', result is a digit=1 if $1=$2, 0 else
-    $1/$2	find $2 in $1		result is a digit=0 if not found, position N in $1 after $2 else
-    $1/number	check element		result is a digit= ASCII at pos.=number
-    $1[number	cut tail			result is a $=$1 without elements from 'number' incl. to the end
+    $1=$2	written in an expression   means 'compare'. The result is a digit=1 if $1=$2, 0 else
+    $1/$2	find $2 in $1. The result is a digit=0 if not found, position N in $1 after $2 else
+    $1/number	check element. Result is a digit= ASCII at pos.=number
+    $1[number	cut tail. The result is a $=$1 without elements from 'number' incl. to the end
     $1[		cut trailing control symbols
-    $1]number	cut leading		result is a $=$1 from 'number' incl. to the end
+    $1]number	cut leading. The result is a $=$1 from 'number' incl. to the end
     $1]		cut leading control symbols
     $1][ 
-                or  
+      or  
     $1[]	cut leading and trailing control symbols
     number*$1
-                or  
-    $1*number)	result is same $ if number<>0, 'nothing' else
-    _$1		length			result is a number=length of $1 in bytes
+      or  
+    $1*number)	the result is the same $ if number<>0, 'nothing' else
+    _$1		length result is a number=length of $1 in bytes
 
 Some examples will be more useful than any explanations:
 
@@ -979,24 +979,24 @@ If the searched string was not found in $1 then we get V1=0. Try
     !V1=$1]$1/”V2=”
     0
 
-    $1[5	# =1234	cut tail from 5 incl.						(17.4)
-    $1]3	# =3456	cut leading up to 3						(17.5)
-    $1[		# cut trailing control symbols
-    $1]		# cut leading control symbols
-    F1*$1	# =123456 if F1<>0, $1=empty if F1=0					(17.6)
-    _$1		# =6		length of $1 is 6 bytes					(17.7)
+    $1[5        # =1234	cut tail from 5 incl.                              (17.4)
+    $1]3        # =3456	cut leading up to 3                                (17.5)
+    $1[	        # cut trailing control symbols
+    $1]         # cut leading control symbols
+    F1*$1       # =123456 if F1<>0, $1=empty if F1=0                       (17.6)
+    _$1	        # =6 the length of $1 is 6 bytes                           (17.7)
 
 String operations are executed 'from left to right'. If an operation is not possible, then the first possible is executed and process restarts from leftmost. Finally will be done the sum of string parts.  This gives the opportunity to write such expressions:
 
-	$1[$1/$2
+    $1[$1/$2
 
 As $1[$1 is not defined as valid operations, we move to next:
 
-	$1/$2=5	(see 17.3)
+    $1/$2=5	(see 17.3)
 
 Now we start from left and this is:
 
-	$1[5		(see 17.4)
+    $1[5		(see 17.4)
 
 which makes sense and gives a $=1234
 Naturally, when such order does not work for you, use parenthesis to reorder operations. Additionally, you are allowed to use any kind of operations mixed – arithmetic, logic, strings as long as you know what you are doing. ml will try to do its best to understand you and will give an answer. As mul gives errors rarely, sometimes that result might not be what you might have expected.   
@@ -1016,7 +1016,7 @@ But they are very useful in string manipulation. Suppose you have a stream recei
 will find first 0xFF mark in $1 and cut leading garbage and mark and copy the rest of the string back to $1.
 Now if phrase ends with “\r\n” and you don't need them executed
 
-    $1[						# remove trailing control chars
+    $1[					# remove trailing control chars
 
 If you know, that a phrase ends with “\r\n” you may get pure data including trailing control symbols by:
 
@@ -1049,417 +1049,321 @@ So the users can use the rest 1...14 indexes.
 
 type & sub-type	- have to be one of the following:
 
-type    sub-type
-1  Serial
-1
-UART/RS232
+    **type               sub-type**
+    1      Serial         1       UART/RS232
+    1                     2       UART/RS485
+    1                     3       SPI Master
+    1                     4       SPI Slave
+    1                     5       I2C Master
+    1                     6       I2C Slave
+    2      USB            1       HUB
+    2                     2       Device
+    3      BT             1       Master
+    3                     2       Slave
+    4      GSM            1       Voice call
+    4                     2       Video call
+    4                     3       CSD
+    4                     4       GPRS
+    4                     5       SMS
+    5      WiFi           1       Station
+    5                     2       AP
+    6      Stream         1       File
+    6                     2       RAM
+    6                     3       Encrypted RAM
+    6                     4       Audio
+    6                     5       Video
+    7      NET            1       Station
+    7                     2       AP
+    8      CAN            1       Master
+    8                     2       Slave
+    9      Device         1       Analog Output
+    9                     2       PWM
+    9                     3       3-phase PWM
+    9                     4       Pulse Coder
+    9                     5       Manchester coder/decoder
+    9                     6       DTMF coder/decoder
+    9                     7       Tone Generator
 
-1
-2
-UART/RS485
-
-1
-3
-SPI Master
-
-1
-4
-SPI Slave
-
-1
-5
-I2C Master
-
-1
-6
-I2C Slave
-2
-USB
-1
-HUB
-
-2
-2
-Device
-3
-BT
-1
-Master
-
-3
-2
-Slave
-4
-GSM
-1
-Voice call
-
-4
-2
-Video call
-
-4
-3
-CSD
-
-4
-4
-GPRS
-
-4
-5
-SMS
-5
-WiFi
-1
-Station
-
-5
-2
-AP
-6
-Stream
-1
-File
-
-6
-2
-RAM
-
-6
-3
-Encrypted RAM
-
-6
-4
-Audio
-
-6
-5
-Video
-7
-NET
-1
-Station
-
-7
-2
-AP
-8
-CAN
-1
-Master
-
-8
-2
-Slave
-9
-Device
-1
-Analog Output
-
-9
-2
-PWM
-
-9
-3
-3-phase PWM
-
-9
-4
-Pulse Coder
-
-9
-5
-Manchester coder/decoder
-
-9
-6
-DTMF coder/decoder
-
-9
-7
-Tone Generator
-
-intf_num 	- specifies which hardware to use if several of the same type are available (UART0, UART1,..)
-parameters	- a strong- ordered string, describing set up parameters of interface
+* intf_num 	- specifies which hardware to use if several of the same type are available (UART0, UART1,..)
+* parameters	- a strong- ordered string, describing set up parameters of interface
 
 Developers are free to add more interfaces and devices expanding the list above. As this list may grow a lot, please be kind to make suggestions of new interfaces added at mulblog.wordpress.com, in order to support a standard list, so everyone can use it. In additional developers are asked to supply a '?' command instead of 'parameters' passing which returns a string describing the exact 'parameters' meaning and syntax.
 
-Examples:
-U{1,1,?}				# ask serial uart parameters descriptor
-Ux{1,1,hd_N=0, baud_rate/100,8N1,hd_flow_c=0/1}
+    Examples:
+    U{1,1,?}                            # ask serial uart parameters descriptor
+    Ux{1,1,hd_N=0, baud_rate/100,8N1,hd_flow_c=0/1}
 
-U1{1,1,0,96,8N1,0}			# open U1 as serial, uart, port 0, 9600, 8N1, no_flow_contr.
-U1{0}					# close Unit 1
+    U1{1,1,0,96,8N1,0}                  # open U1 as serial, uart, port 0, 9600, 8N1, no_flow_contr.
+    U1{0}                               # close Unit 1
 
-U{5,1,?}				# ask WiFi Station parameters descriptor
-Ux{5,1-Station,“ssid”,”pword”,(optional)”IP.IP.IP.IP”,”GW.GW.GW.GW”,”NM.NM.NM.NM”}
+    U{5,1,?}                            # ask WiFi Station parameters descriptor
+    Ux{5,1-Station,“ssid”,”pword”,(optional)”IP.IP.IP.IP”,”GW.GW.GW.GW”,”NM.NM.NM.NM”}
 
-U{5,2,?}				# ask WiFi Access Point parameters descriptor
-Ux{5,2-AP,“ssid”,”pword”,(optional)”IP.IP.IP.IP”,auth_mode=0/4,channel=1/13,use_dhcp=1/0}
+    U{5,2,?}                            # ask WiFi Access Point parameters descriptor
+    Ux{5,2-AP,“ssid”,”pword”,(optional)”IP.IP.IP.IP”,auth_mode=0/4,channel=1/13,use_dhcp=1/0}
 
-U1{5,1,”myNet”,”myPW”}					# open Unit1 as WiFi Station
-U2{5,2,”ESP8266”,”12345678”,”192.168.4.1”,3,7,1}	#open U2 as AP
+    U1{5,1,”myNet”,”myPW”}              # open Unit1 as WiFi Station
+    U2{5,2,”ESP8266”,”12345678”,”192.168.4.1”,3,7,1}    #open U2 as AP
 
-U3{9,2,100}	# open a PWM (Pulse Width Modulation) interface (Device 9, type 2) frequency 100 Hz
+    U3{9,2,100}	# open a PWM (Pulse Width Modulation) interface (Device 9, type 2) frequency 100 Hz
 
-!U1		# print U1 state 0-closed, 1-created, 2-opened, 3-connected, 4-error, 5-disconnected
-		1- created means that interface is newly created ( for ex. a new file)
-		2- opened means that an existing interface is opened (for ex. an existing file)
-		3- connected means that at least one pipe is attached to interfaces
-		4- error indicates an error occurred in interface work
-		5- disconnected means that an interface is no longer valid for some reason – ( for ex. 		a TCP connection died).
+    !U1	        # print U1 state 0-closed, 1-created, 2-opened, 3-connected, 4-error, 5-disconnected
+        1- created means that interface is newly created ( for ex. a new file)
+        2- opened means that an existing interface is opened (for ex. an existing file)
+        3- connected means that at least one pipe is attached to interfaces
+        4- error indicates an error occurred in interface work
+        5- disconnected means that an interface is no longer valid for some reason – ( for ex. a TCP connection died).
 
-19. Pipes
-	Pipes are bidirectional buffers. In general there are two main pipe types: 
+### 19. Pipes
+
+Pipes are bidirectional buffers. In general there are two main pipe types:   
 one that will exchange strings or steam type information as for files, net, serial, audio, video e.t.c
-second ones will send/receive only strict one or enumerated number of digital values and in most cases only one direction, as for example a temperature sensor, a PWM output or similar.
- 	Pipe may carry an index from 0 to PIPE_COUNT which is a constant defined in ProcessorSpecific.h. Pipe 0 is console dedicated by default attached to a interface - see 'HDinit' in 'ProcessorSpecific.c'. So opening a new pipe as P01..P015 at a different interface duplicates the coexisting one (if not closed meanwhile), and console will serve both (see Useful examples-Ex2 just above Appendix A). Each pipe consist of two sub-pipes receive sub-pipe and transmit sub-pipe. The processor reads from receive sub-pipe incoming information and sends information trough transmit one. Each sub-pipe consist of a buffer string part (no less than string length see ProcessorSpecific.h) with separate length-value representing actual length off data in it. This gives programmer the opportunity to put in a buffer any char values, including 0 up to 255. Additional a signed integer represents digital value (base 10) of the string in pipe:
+second ones will send/receive only strict one or enumerated number of digital values and in most cases only one direction, as for example a temperature sensor, a PWM output or similar.  
+Pipe may carry an index from 0 to PIPE_COUNT which is a constant defined in ProcessorSpecific.h. Pipe 0 is console dedicated by default attached to a interface - see 'HDinit' in 'ProcessorSpecific.c'. So opening a new pipe as P01..P015 at a different interface duplicates the coexisting one (if not closed meanwhile), and console will serve both (see Useful examples-Ex2 just above Appendix A). Each pipe consist of two sub-pipes receive sub-pipe and transmit sub-pipe. The processor reads from receive sub-pipe incoming information and sends information trough transmit one. Each sub-pipe consist of a buffer string part (no less than string length see ProcessorSpecific.h) with separate length-value representing actual length off data in it. This gives programmer the opportunity to put in a buffer any char values, including 0 up to 255. Additional a signed integer represents digital value (base 10) of the string in pipe:
 
-Pipe	RxPipe		| buffer = “100 is my favourite number!”
-			| length of valid data	= 27
-			| RxVal =100
+    Pipe	RxPipe		| buffer = “100 is my favourite number!”
+	     	 	        | length of valid data	= 27
+		 	        | RxVal =100
 	__________________________
-	TxPipe		| buffer	= “ -100 is OK too!”
-			| length-val= 15
-			| TxVal = -100
+                TxPipe		| buffer	= “ -100 is OK too!”
+			        | length-val= 15
+			        | TxVal = -100
 
 As for mul a string pipe does not distinguish from a val pipe, writing a string to a pipe causes the same result while writing an integer clears the string part:
+
 	P1=”100”
-and
+
+   and
+
 	P1=100
-differ by this, that first one will produce a string in Tx buffer “100” with length=3 and set TxVal=100, while the second one will produce an empty string “” with length=0 and set TxVal=100.
-It's programmer choice which form of record to use in his mul-program.
+
+differ by this, that first one will produce a string in Tx buffer “100” with length=3 and set TxVal=100, while the second one will produce an empty string “” with length=0 and set TxVal=100.  
+It's programmer choice which form of record to use in his mul-program.  
 It's interface's responsibility to decide which part of Tx Pipe to process. A strict output digital interface (for example a PWM) will read and process only the digital part of Tx pipe, after that it will copy the TxVal to RxVal so the user can extract and use it in a sentence, since no one expect from a PWM to produce a value during operation.
-Similarly one interface decides which part of an Rx pipe to complete – the string part, the integer part or both. This decision is obvious in most cases, as an thermometer will fill only the digital part while for a serial interface is common to fill both.
+Similarly one interface decides which part of an Rx pipe to complete – the string part, the integer part or both. This decision is obvious in most cases, as an thermometer will fill only the digital part while for a serial interface is common to fill both.  
 In earlier mul-versions you are allowed to attach same index pipes to different interfaces. Although this gives some additional opportunities for data transfer, this reduces the clarity of a mul-program. So now each pipe-index is unique in mul-program and opening a new pipe with index of already opened one overwrites existing pipe with new one. In this connection a close pipe command looks very natural - “P1{0}” - no more need to specify an interface number.
 As different interfaces need different parameters to initialize pipes attached, pipe-open command syntax differs from interface to interface. More over different pipe types (string or digital) do not require same buffers length. Once pipe opened, pipe-handling has no difference. Formally an open-pipe command looks like:
 
-Px{<U_number>, ...parameters...}					(19.1)
+    Px{<U_number>, ...parameters...}					(19.1)
 
-where U-number is Unit number you assigned when opening an interface (see 18). The expression sounds 'Open Pipe with pipe-index 'x', attach it to interface 'U_number', and tune it using 'parameters' settings.
+where U-number is Unit number you assigned when opening an interface (see 18). The expression sounds 'Open Pipe with pipe-index 'x', attach it to interface 'U_number', and tune it using 'parameters' settings.  
 If you want to open a pipe as a second CONSOLE, use '0' after 'P' and before the index:
 
-P0x{<U_number>, ...parameters...}					(19.2)
+    P0x{<U_number>, ...parameters...}					(19.2)
+
 
 Command examples:
-
 suppose  U1 type 1 (Serial)
 
-P1{1}						# open pipe 1 to interface unit 1
-P01{1}					# open pipe 1 as CONSOLE to interface unit 1		
+    P1{1}         # open pipe 1 to interface unit 1
+    P01{1}        # open pipe 1 as CONSOLE to interface unit 1		
 
 no parameters required, as interface already set (see 18).
 
 if U2 set as type 5 (WiFi)
 
-P1{2,S,”TCP”,”0.0.0.0”,2345}		# open pipe 1 to U2, as Server, proto, IP, port
-P2{2,C,”TCP”,”192.168.1.3”,2323}		# open pipe 2 to U2, as Client, proto, IP, port
-P3{2,C,”TCP”,”eta-sys.net”,8080}		# open pipe 3 to U2, as Client, proto, host name, port
+    P1{2,S,”TCP”,”0.0.0.0”,2345}        # open pipe 1 to U2, as Server, proto, IP, port
+    P2{2,C,”TCP”,”192.168.1.3”,2323}    # open pipe 2 to U2, as Client, proto, IP, port
+    P3{2,C,”TCP”,”eta-sys.net”,8080}    # open pipe 3 to U2, as Client, proto, host name, port
 
-!P1						# print pipe value 
-P3{3,12}		#open Pipe3 as PWM channel to PWM interface 3, use processor pin 12
+    !P1                                 # print pipe value 
+    P3{3,12}		                #open Pipe3 as PWM channel to PWM interface 3, use processor pin 12
 
-P1{2,0}		# close pipe 1 interface 2
-P1{0}			# close pipe 1
+    P1{2,0}		                # close pipe 1 interface 2
+    P1{0}			        # close pipe 1
 
 When closing a pipe we have to point to interface we wont to remove pipe from, as same pipe may be opened at different interfaces simultaneously. This way P1 will still work if open in an other interface too.
 
-P1=”Test\r\n”		# send 'Test' to P1 txPipe
-P1=””	or P1=0;	# clear P1 txPipe
+    P1=”Test\r\n”		        # send 'Test' to P1 txPipe
+    P1=””	or P1=0;	        # clear P1 txPipe
 
-Keep in mind that:
+_**Keep in mind that:**_  
 - string txPipes work in 'append' mode;
-- txPipe clears itself after a successful sending of content to the interface!
- So asking:
+- txPipe clears itself after a successful sending of content to the interface!  
 
-!_P1			# print length of P1 txPipe
+So asking:
+
+    !_P1			        # print length of P1 txPipe
 
 will indicate successful sending of message if length=0.
 Nothing else have to be done with txPipe.
 
 If you want to work with rxPipe use $ in front of Pipe, when you want to extract and manipulate the string value:
 
-$1=$P1					# get content of P1 rxPipe to $tring 1
-$1=$P1[(P1/”\r\n”)				# get in $1 everything incl. \r\n
-V1=_$P1					# get length of P1 rxPipe
-$P1=$P1]P1/”\r\n”				# P1 rxPipe = what remains after “\r\n”
+    $1=$P1                              # get content of P1 rxPipe to $tring 1
+    $1=$P1[(P1/”\r\n”)                  # get in $1 everything incl. \r\n
+    V1=_$P1                             # get length of P1 rxPipe
+    $P1=$P1]P1/”\r\n”                   # P1 rxPipe = what remains after “\r\n”
 
 See also 17. String operations.
 To extract digital value use simply pipe in an expression:
 
-!P1
-V1=P1
-V1=P1*100
+    !P1
+    V1=P1
+    V1=P1*100
 
-Very important!
+_**Very important!**_  
 Keeping all rxPipes clean is programmer responsibility. So don't forget to flush a pipe after obtaining information you need from it!
 
-$P1=””					# clear P1 rxPipe and RxVal
+    $P1=””                               # clear P1 rxPipe and RxVal
 
 
 
-20. File handling
-	In general - file handling adds nothing new to the already said about Units and Pipes, but let’s say a couple of words in addition.
-File System (FS) is supported at middle and high range processors. At ESP8266 it is 64k large and resides in flash starting from address 0x10000.
-You may define 15 different user files, open 5 of them simultaneously (if you have RAM enough available), plus a main.ml – the mul program itself. As mentioned in 18, files are treated as Units type 6, sub-type 1.
-File names are up to 10 chars long, including extension, if available.
-One file length is up to FS capacity.
-Files sum length is up to FS capacity. 
-You can check memory left executing Q-console(RAM) and L-console(FLASH) commands.
-It's essential for file-pipes that receive and transmit sub-pipes coincide. So changes made to a file are visible to programmer right after they are done.
-User may create or upload files using console.
+### 20. File handling
 
-Writing (uploading) a file:
+In general - file handling adds nothing new to the already said about Units and Pipes, but let’s say a couple of words in addition.  
+File System (FS) is supported at middle and high range processors. At ESP8266 it is 64k large and resides in flash starting from address 0x10000.  
+You may define 15 different user files, open 5 of them simultaneously (if you have RAM enough available), plus a main.ml – the mul program itself. As mentioned in 18, files are treated as Units type 6, sub-type 1.  
+File names are up to 10 chars long, including extension, if available.  
+One file length is up to FS capacity.  
+Files sum length is up to FS capacity.   
+You can check memory left executing Q-console(RAM) and L-console(FLASH) commands.  
+It's essential for file-pipes that receive and transmit sub-pipes coincide. So changes made to a file are visible to programmer right after they are done.  
+User may create or upload files using console.  
 
-W”file_name”,(optional) length in bytes, 0/1- left/strip
+    Writing (uploading) a file:
+    W”file_name”,(optional) length in bytes, 0/1- left/strip
 
-For example:
+    For example:
+    W”file_name”                       # load a file as-is. Load ends with <mcZ> (ASCII 0x1a)
+    W”file_name”,length                # load a file until 'length' reach (binary file)
+    W”file_name”,0,1                   # load a file, length not specified, strip garbage (comments, tabs, e.t.c.)
+    W”file_name”,1978,1                # load a file, until length, strip garbage (comments, tabs, e.t.c.)
 
-W”file_name”			# load a file as-is. Load ends with <mcZ> (ASCII 0x1a)
-
-W”file_name”,length		# load a file until 'length' reach (binary file)
-
-W”file_name”,0,1		#load a file, length not specified, strip garbage (comments, tabs, e.t.c.)
-
-W”file_name”,1978,1		# load a file, until length, strip garbage (comments, tabs, e.t.c.)
+  
 
 
-Open/ create  file may be done from console or in a program:
+    Open/ create  file may be done from console or in a program:
+    Ux{6,1,”file_name”}                # open/ create as Unit x =1...15 (see 18)
 
-Ux{6,1,”file_name”}		# open/ create as Unit x =1...15 (see 18)
+If file with 'file_name' not exist it will be created. Take in account that while not 'Close' the new created file (if not empty) it will be not saved in flash!  
 
-If file with 'file_name' not exist it will be created. Take in account that while not 'Close' the new created file (if not empty) it will be not saved in flash!
+    Attach a pipe to file at Unit 1:
+    P1{1}
 
-Attach a pipe to file at Unit 1:
 
-P1{1}
+    Read a file to console:
+    R”file_name”                       # no matter if file is open or not	
 
-Read a file to console:
+Take actions to a file (file should be opened and at least a pipe (let say 1) is attached to it:  
 
-R”file_name”			# no matter if file is open or not	
+    !$P1                               # will output file from the beginning to pipe size or EOF( End Of File)
+    !$P1]200    		       # print from 200 (incl.) to pipe size or EOF
+    !$P1](P1/”My ”)[4                  # find “My “ and cut next 4 chars=”test”
+    P1+100=”My test”                   # replace at position 100+ with “My test”
+    P1+_$P1=”My test”                  # append “My test”
+    P1=0                               # set file= nothing (same P1=””)
 
-Take actions to a file (file should be opened and at least a pipe (let say 1) is attached to it:
+    Close a file:
+    U1{0}                              # flush and close file
 
-!$P1				# will output file from the beginning to pipe size or EOF( End Of File)
-!$P1]200			# print from 200 (incl.) to pipe size or EOF
-!$P1](P1/”My ”)[4		# find “My “ and cut next 4 chars=”test”
-P1+100=”My test”		# replace at position 100+ with “My test”
-P1+_$P1=”My test”		# append “My test”
-P1=0				# set file= nothing (same P1=””)
-
-Close a file:
-
-U1{0}				# flush and close file
 Closing a file causes the file to be saved in flash. Closing an empty file causes the file to be removed from FS.
-Deleting a file from flash should be done such way:
 
-U1{6,1,”file_name”}		# open existing file
-P1{1}				# attach a pipe to it
-P1=0				# empty file
-U1{0}				# close/remove from flash
+    Deleting a file from flash should be done such way:
+    U1{6,1,”file_name”}                # open existing file
+    P1{1}                              # attach a pipe to it
+    P1=0                               # empty file
+    U1{0}                              # close/remove from flash
 
 To copy/rename a file you have to write a couple of lines. Do it yourself.
 
-main.ml
+_main.ml_  
 One of your files may be main.ml. This is the default mul program which will be loaded upon power-on of device and will start automatically. Upon init-mul procedure this file is opened as last one U15 (U(INTERFACES_NUM-1)) Unit giving you the opportunity to manipulate it. Take a look at the  program below.
 
-O=3,O{12,11},I{4,5}		    		# initial block
-P1{15}, $1="!\"My old",V1=$P1/$1-_$1,P1+V1="!\"My new row\r\n\""
-J1						# Job1 entry point
-H?I1 O1=0,O2=1				# halt&wait if set I1, lit up LED1, not lit LED2
-HT{5 s} O1=1,O2=0				# halt for 5 sec. Change LEDs state
-HT{5 s} O=3					# halt for 5 sec. turn them off
-!"My old row\r\n"
-E						# End of job. Loop to J1
+    O=3,O{12,11},I{4,5}                       # initial block
+    P1{15}, $1="!\"My old",V1=$P1/$1-_$1,P1+V1="!\"My new row\r\n\""
+    J1                                        # Job1 entry point
+    H?I1 O1=0,O2=1                            # halt&wait if set I1, lit up LED1, not lit LED2
+    HT{5 s} O1=1,O2=0                         # halt for 5 sec. Change LEDs state
+    HT{5 s} O=3                               # halt for 5 sec. turn them off
+    !"My old row\r\n"
+    E                                         # End of job. Loop to J1
 
-As you see line 2 changes line 7, causing program to print message “My new line” to console instead of “My old line”. Be careful that your newly written line has less or equal length with the old one while line- pointers are set at the beginning of each line upon mul-init and otherwise will be misrepresent.
+As you see line 2 changes line 7, causing program to print message “My new line” to console instead of “My old line”. Be careful that your newly written line has less or equal length with the old one while line- pointers are set at the beginning of each line upon mul-init and otherwise will be misrepresent.  
 
-This gives you the ability to write a mul- program which writes a new mul program. You may choose to save or not the newly written program. Closing U15 will cause the new program to be saved overwriting over the old one. If you reboot the system now (Z-command) the new main.ml will take the place of the old one.
+This gives you the ability to write a mul- program which writes a new mul program. You may choose to save or not the newly written program. Closing U15 will cause the new program to be saved overwriting over the old one. If you reboot the system now (Z-command) the new main.ml will take the place of the old one.  
 If you do not close U15, the new program will work until next power-off/power-on event occurs.
 
-Moreover you can upload a new main.ml during execution of previous program not affecting its work. Then you may decide when to reboot in order for the new ml-program to take place instead of the old one.
+Moreover you can upload a new main.ml during execution of previous program not affecting its work. Then you may decide when to reboot in order for the new ml-program to take place instead of the old one.  
 
-The last said will not cover the case when main.ml is executed from EEPROM/FLASH without transferring to RAM in some low-range processors.
+The last said will not cover the case when main.ml is executed from EEPROM/FLASH without transferring to RAM in some low-range processors.  
 
-No more theory!
+No more theory!  
 Let's practice!
 
 
-Useful Examples
+_**Useful Examples**_
 
-Ex1: Simple Alarm System
-	We will use:
-ESP8266 ESP-7
-1 input	alarm ON/OFF	GPIO_12	1=ON
-1 input door open		GPIO_13	0=door open
-1 output LED indicator	GPIO_0	0=lit up
-1 output blinkers		GPIO_2	1=lit up
-1 output sounder		GPIO_15	1=sound
+_Ex1: Simple Alarm System_
+	_We will use:_  
+
+* ESP8266 ESP-7
+* 1 input	alarm ON/OFF	GPIO_12	1=ON
+* 1 input door open		GPIO_13	0=door open
+* 1 output LED indicator	GPIO_0	0=lit up
+* 1 output blinkers		GPIO_2	1=lit up
+* 1 output sounder		GPIO_15	1=sound
 
 Try to write a program, that checks if the system is armed and if yes and a door is opened, will sound and flash for 30 sec. You can find a solution below.
 
 
-I{12,13},O{0,2,15},F1=0				# for Windows demo I{1,2},O{3,4,5},F1=0
-J1
-?I1 ?F1=0 F1=1,C+4,T1{1 s};: ?F1 C+5,F1=0; J2=0,O=1,E;
-?T1 T1{1 s} O1=^						#blink every 1 sec LED
-?I2=0 ?_T2=0 T2{30 s},J2=1				#if alarm start T2,J2
-E
-O2=1,HT{1 s},O2=0,E					#flash blinkers for 1 sec when arm
-O2=1,HT{500 m},O2=0,HT{500 m},O2=1,HT{500 m},O2=0,E #flash blinkers twice when disarm
-J2
-?T2 H						# sound and flash blinkers until T2 or system OFF
-O=O|6,HT{1 s},O=O&1,HT{1 s},E
+    I{12,13},O{0,2,15},F1=0                            # for Windows demo I{1,2},O{3,4,5},F1=0
+    J1
+    ?I1 ?F1=0 F1=1,C+4,T1{1 s};: ?F1 C+5,F1=0; J2=0,O=1,E;
+    ?T1 T1{1 s} O1=^                                   #blink every 1 sec LED
+    ?I2=0 ?_T2=0 T2{30 s},J2=1                          #if alarm start T2,J2
+    E
+    O2=1,HT{1 s},O2=0,E                                 #flash blinkers for 1 sec when arm
+    O2=1,HT{500 m},O2=0,HT{500 m},O2=1,HT{500 m},O2=0,E #flash blinkers twice when disarm
+    J2
+    ?T2 H                                               # sound and flash blinkers until T2 or system OFF
+    O=O|6,HT{1 s},O=O&1,HT{1 s},E
 
 
-Ex2: Add a Second Console at WiFi AP named 'esp'
+_Ex2: Add a Second Console at WiFi AP named 'esp'_
 
-	You may found useful to add a second WiFi console to an ESP8266 module. Write next rows:
+You may found useful to add a second WiFi console to an ESP8266 module. Write next rows:
 
-U14{5,2,"esp"}
-P015{14,S,"TCP",2345}
+    U14{5,2,"esp"}
+    P015{14,S,"TCP",2345}
 
 to start a WiFi AP and to open a TCP console and as server pipe at port 2345. Next connect to 'esp' WiFi AP, run Putty (set 'Raw' to IP 192.168.4.1:2345) or MySerial as TCP Client, and use it as a second console to talk with ESP.
 
 If you write a 'main.ml' like:
 
-U14{5,2,"esp"},P015{14,S,"TCP",2345}
-J1
-H
-E
+    U14{5,2,"esp"},P015{14,S,"TCP",2345}
+    J1
+    H
+    E
 
 it will start at Power-up. Remember that you need at last one job defined in your program which will execute the start jobs, then Halts (in this case), but still running in background so may be ended with 'E' not affecting the new console. Naturally you can't use U14 any more.
 
 You may add/edit first row to any of yours ml-programs, adding password to authorize connection.
 
-Ex3: A simple job to set time from "ptbtime1.ptb.de" time server
+_Ex3: A simple job to set time from "ptbtime1.ptb.de" time server_
 
-This is 'get_datetime.ml' program from mul-examples.
-J1 looks familiar. More interesting is J7 dedicated to set time from a time server when mul powers-up. J1 will wait 30 sec. J7 to complete. This is important when mul-program runs on schedule and means nothing in this example, so you may remove first row in order both jobs to run simultaneously. From time to time you may release J7 to correct date/time. Take in account that time is set UTC. If you want you may add a Time Zone Correction add appropriate correction to D3(hour). Do this when current UTC time and the Corrected one do not overlap 24h=0h interval or you will get in trouble calculating current day, month and year.
+This is 'get_datetime.ml' program from mul-examples.  
+J1 looks familiar. More interesting is J7 dedicated to set time from a time server when mul powers-up. J1 will wait 30 sec. J7 to complete. This is important when mul-program runs on schedule and means nothing in this example, so you may remove first row in order both jobs to run simultaneously. From time to time you may release J7 to correct date/time. Take in account that time is set UTC. If you want you may add a Time Zone Correction add appropriate correction to D3(hour). Do this when current UTC time and the Corrected one do not overlap 24h=0h interval or you will get in trouble calculating current day, month and year.  
 J7 affects U14, P14, $14, V14.  Naturally you may replace them. You have to insert your WiFi net name and Pass Word in U14 start sequence. If you already have an open Station interface you don't need row 11(U14{...}). If you not need such interface after setting the time, replace P14{0} at row 12 end with U14{0} to free interface and pipes attached.
-As time server returns date/time as such a string: $14=”03 MAY 2016 15:22:44 UTC”, we produce a digit from 3 letters (ASCII) M(=77), A(= 65), Y(=89) 		V14 =77+65+89=231 to set D5=5.
+As time server returns date/time as such a string: $14=”03 MAY 2016 15:22:44 UTC”, we produce a digit from 3 letters (ASCII) M(=77), A(= 65), Y(=89) V14 =77+65+89=231 to set D5=5.
 
-HT{30 s}						#wait J7 to set time
-!"J1 Start\r\n"
-O=3,O{12,13},I{4,5}
-F1=1
-J1
-?I1*F1 F1=0,O1=0,O2=1,T1{2 s}
-?T1 T1=0,O1=1,O2=0,T2{2 s}
-?T2 T2=0,O=3,F1=1
-E
-J7							#execute J7=1 when you want to set time
-U14{5,1,"myNET","myPW"}
-HT{5 s},P14{14,C,"TCP","ptbtime1.ptb.de",13},HT{15 s}?_$P14>0 $14=$P14;P14{0}
-V14=$14/4+$14/5+$14/6
-?V14=217 D1=1:?V14=205 D1=2:?V14=224 D1=3:?V14=227 D1=4:?V14=231 D1=5:?V14=237_ D1=6:?V14=235 D1=7:?V14=221 D1=8:?V14=232 D1=9:?V14=230 D1=10:?V14=243 D1=11:_
-?V14=204 D1=12:D1=0
-?D1 D0=$14]10,D2=$14,D3=$14]13,D4=$14]16,D5=($14]19)*4
-!"%2adD2 %2adD1 20%2adD0 %2ad{D3}:%2ad{D4}:%2ad{D5/4} day %ad{D6}\r\n",H
-E
+    HT{30 s}						#wait J7 to set time
+    !"J1 Start\r\n"
+    O=3,O{12,13},I{4,5}
+    F1=1
+    J1
+    ?I1*F1 F1=0,O1=0,O2=1,T1{2 s}
+    ?T1 T1=0,O1=1,O2=0,T2{2 s}
+    ?T2 T2=0,O=3,F1=1
+    E
+    J7							#execute J7=1 when you want to set time
+    U14{5,1,"myNET","myPW"}
+    HT{5 s},P14{14,C,"TCP","ptbtime1.ptb.de",13},HT{15 s}?_$P14>0 $14=$P14;P14{0}
+    V14=$14/4+$14/5+$14/6
+    ?V14=217 D1=1:?V14=205 D1=2:?V14=224 D1=3:?V14=227 D1=4:?V14=231 D1=5:?V14=237_ D1=6:?V14=235 D1=7:?V14=221 D1=8:?V14=232 D1=9:?V14=230 D1=10:?V14=243 D1=11:?V14=204 D1=12:D1=0
+    ?D1 D0=$14]10,D2=$14,D3=$14]13,D4=$14]16,D5=($14]19)*4
+    !"%2adD2 %2adD1 20%2adD0 %2ad{D3}:%2ad{D4}:%2ad{D5/4} day %ad{D6}\r\n",H
+    E
 
 
 That's all, folks!
@@ -1468,75 +1372,84 @@ That's all, folks!
 
 
 -------------------------------------------------------------------------------------------------------------------
-Appendix_A: mul on ESP8266
+### Appendix_A: mul on ESP8266
 
-	Naturally you will need a demo-board, a couple of resistors (1k, 10k) and 2 LED-s, USB/USART converter (or RS232/USART) and ESP8266 module. An example scheme looks like:
+Naturally you will need a demo-board, a couple of resistors (1k, 10k) and 2 LED-s, USB/USART converter (or RS232/USART) and ESP8266 module. An example scheme looks like:
 
-	There are several hardware versions of ESP module. In details how to connect, start and compile, download and run a C-program at ESP8266 is well explained in free for downloading book http://neilkolban.com/tech/wp-content/uploads/2015/08/The-ESP8266-Book-August-2015.pdf . Thank you Neil – excellent work!
-	Now install your development environment.  I prefer http://programs74.ru/udkew-en.html thanks to Mikhail Grigorev great job. 
+There are several hardware versions of ESP module. In details how to connect, start and compile, download and run a C-program at ESP8266 is well explained in free for downloading book http://neilkolban.com/tech/wp-content/uploads/2015/08/The-ESP8266-Book-August-2015.pdf . Thank you Neil – excellent work!  
+Now install your development environment.  I prefer http://programs74.ru/udkew-en.html thanks to Mikhail Grigorev great job.   
 	Insert mul-project in your work-space.
-	If in doubt check  Neil's book for hardware and Mikhail Grigorev's recommendations for creating a new project.
+If in doubt check  Neil's book for hardware and Mikhail Grigorev's recommendations for creating a new project.
 Open file ProcessorSpecific.h and change
 
 	#define versionHD 	7 				// ESP-7 hardware description
 
-to yours. If your version cannot be found in file  ProcessorSpecific.c, choose one similar to yours, as this just defines pins available and functions to them according to eagle_soc.h in ESP8266_SDK\include or write a new one using existing one as pattern.
-	Better use a proven Make file from some working project in your SDK. You should do some corrections to it:
-1. Change COM to yours (MySerial lists all the ports available at start or after RESTART button pressed, so you don't need to go to Device manager to find it).
-2.  Change SRC to point to user_main
+to yours. If your version cannot be found in file  ProcessorSpecific.c, choose one similar to yours, as this just defines pins available and functions to them according to eagle_soc.h in ESP8266_SDK\include or write a new one using existing one as pattern.  
+Better use a proven Make file from some working project in your SDK. You should do some corrections to it:
+
+    1. Change COM to yours (MySerial lists all the ports available at start or after RESTART button pressed, so you don't need to go to Device manager to find it).
+    2.  Change SRC to point to user_main
 SRC := $(foreach sdir,$(SRC_DIR),$wildcard $(sdir)/user_main.c)   
-3. Add to Makefile next command to be able to format you File System during download if you wish:
+    3. Add to Makefile next command to be able to format you File System during download if you wish:
 
-BLANK_FILE ?= $(SDK_BASE)/bin
+    BLANK_FILE ?= $(SDK_BASE)/bin
 
-flash_and_formatFS: firmware/0x00000.bin $(BLANK_FILE)/blank.bin firmware/0x40000.bin
-	$(ESPTOOL) -p $(ESPPORT) write_flash 0x00000 firmware/0x00000.bin 0x10000 $(BLANK_FILE)/blank.bin 0x40000 firmware/0x40000.bin
+    flash_and_formatFS: firmware/0x00000.bin $(BLANK_FILE)/blank.bin firmware/0x40000.bin
+	$(ESPTOOL) -p $(ESPPORT) write_flash 0x00000 firmware/0x00000.bin 0x10000 $(BLANK_FILE)/blank.bin 0x40000  firmware/0x40000.bin
 
 In your project's 'Make Target' targets add a new target 'flash_and_formatFS'. 
 
-	Save Makefile, cross your fingers and run make 'all'. If there are no errors flash both new files you get in 'firmware' and a blank file from path above at address 0x10000 (in Mikhail's SDK just find rightmost if projects 'mul' and click target 'flash_and_formatFS').
-	Run your favorite Terminal-program, set 9600/8N1, +ASCII, +addCR, +addLF. and type:
+Save Makefile, cross your fingers and run make 'all'. If there are no errors flash both new files you get in 'firmware' and a blank file from path above at address 0x10000 (in Mikhail's SDK just find rightmost if projects 'mul' and click target 
+
+    'flash_and_formatFS').
+
+     Run your favorite Terminal-program, set 9600/8N1, +ASCII, +addCR, +addLF. and type:
 v?
-	You should get answer:
-v07-0101
+
+You should get answer:
+
+    v07-0101
 
 which means HD version 07 (ESP-07), SW version 0101.
-	If everything is OK turn ESP power off and connect two LEDs with resistors to GPIO_12 and GPIO_13 as shown.
+If everything is OK turn ESP power off and connect two LEDs with resistors to GPIO_12 and GPIO_13 as shown.
 
-	If you are ready you may return to exploring the section you came from.
-	In ESP8266 version you can use up to:
-	15 inputs – from I1 to I15 (although ESP has just 8)
-	15 outputs -  from O1 to O15 (although ESP has just 8)
-	15 analog in's – from A1 to A15 (although ESP has just one)
-	15 flags – from F1 to F15
-	15 int. vars – from V1 to V15
-	15 timers – from T1 to T15
-	14 interface Units – from U1 to U14 (U15 is a file presents 'main.ml' program)
-	15 pipes P1 to P15, up to 5 pipes to one Unit
-	7   tasks – from 1 to 7 (task 0 is console-dedicated)
-	mul-program must be less than 1024 rows
-	string length (_$)– up to 256 characters
-	pipe's buffer length (_$P) – up to 512 characters (if pipe attached to a file, then its length is 					whole file long)
+If you are ready you may return to exploring the section you came from.  
+In ESP8266 version you can use up to:
+
+	- 15 inputs – from I1 to I15 (although ESP has just 8)
+	- 15 outputs -  from O1 to O15 (although ESP has just 8)
+	- 15 analog in's – from A1 to A15 (although ESP has just one)
+	- 15 flags – from F1 to F15
+	- 15 int. vars – from V1 to V15
+	- 15 timers – from T1 to T15
+	- 14 interface Units – from U1 to U14 (U15 is a file presents 'main.ml' program)
+	- 15 pipes P1 to P15, up to 5 pipes to one Unit
+	- 7   tasks – from 1 to 7 (task 0 is console-dedicated)
+	- mul-program must be less than 1024 rows
+	- string length (_$)– up to 256 characters
+	- pipe's buffer length (_$P) – up to 512 characters (if pipe attached to a file, then its length is whole file long)
 	FS:	 							
-	up to 15 files + one 'main.ml'
-	overall FLASH 64k 	 							
-	file name length: max. 10 chars
+	- up to 15 files + one 'main.ml'
+	- overall FLASH 64k 	 							
+	- file name length: max. 10 chars
 
 
-Appendix D
+### Appendix D
+
 Some remarks about mulNext
 	
-	To be able to implement mul in more complex micro-devices we have to resolve the next main problems:
+To be able to implement mul in more complex micro-devices we have to resolve the next main problems:
 
-	1. device pads type definition
-	2. code reuse
+1. device pads type definition
+2. code reuse
 
-	1. Pad type definition should cover:
- 		- input's pull-up/pull-down set
-		- type of input/output buffers in respect to voltage level
-		- input's interrupt attachment 
+_1.Pad type definition should cover:_
+ 
+- input's pull-up/pull-down set
+- type of input/output buffers in respect to voltage level
+- input's interrupt attachment 
 
-	I think the best way is expand mul to include sentences as:
+I think the best way is expand mul to include sentences as:
 
 	I1{pu/pd, type, *interrupt}	# where pu/pd='1' for pu,'0' for pd, and '-' if no one
 					# type goes for TTL,LVTTL,CMOS,LVCMOS15,18,25,33 …
@@ -1558,31 +1471,32 @@ or
 
 All this said for inputs can be count for outputs too.
 
-	Several words about interrupts:
-	- first we have to decide how to arrange interrupts by rising edge, falling edge and interrupt of change. This may be done in set-sentence or in interrupt routine by software.
-	- using flags(as F1 in example above) to mark interrupts will give us whole different way to write mul-machine. Instead to check in a loop manner each halted task against it halt-condition we may dynamic put in a look-up table all the variables, flags, timer-flags for all tasks according to each task halt-condition and unblock just those who pass halt-condition check. The next step will be  to arrange this look-up table in some area in FPGA 'on the fly', but how this to be done have to answer FPGA designers.
+Several words about interrupts:  
 
-	2. Code reuse
+- first we have to decide how to arrange interrupts by rising edge, falling edge and interrupt of change. This may be done in set-sentence or in interrupt routine by software.
+- using flags(as F1 in example above) to mark interrupts will give us whole different way to write mul-machine. Instead to check in a loop manner each halted task against it halt-condition we may dynamic put in a look-up table all the variables, flags, timer-flags for all tasks according to each task halt-condition and unblock just those who pass halt-condition check. The next step will be  to arrange this look-up table in some area in FPGA 'on the fly', but how this to be done have to answer FPGA designers.
 
-	At firs – one have to be in able to include a part of code (a subroutine or job) in a new program 'just like that'. This forces us to include formal parameters in a subroutine which will be replaced with the real ones in concrete m-program.
-	One way this to be done is to extend mul with small letters 'a' for Analogs, 'v' for Var's, 'i', 'o', 't' e.t.c. Next we write our subroutine or job using them, and finally have to pass in a block real variables to this subroutine.
+_2. Code reuse_
 
-	…..., C+20{I11,O12,F13},..... 
-	…......................................
-'+20'	{i1,o1,f1}
-	 ?i1 o1=1:o1=0;f1=^,E
+At firs – one have to be in able to include a part of code (a subroutine or job) in a new program 'just like that'. This forces us to include formal parameters in a subroutine which will be replaced with the real ones in concrete m-program.  
+One way this to be done is to extend mul with small letters 'a' for Analogs, 'v' for Var's, 'i', 'o', 't' e.t.c. Next we write our subroutine or job using them, and finally have to pass in a block real variables to this subroutine.
+
+	        ..., C+20{I11,O12,F13},..... 
+	        ......................................
+    row'C+20'	   {i1,o1,f1}
+	           ?i1 o1=1:o1=0;f1=^,E
 
 similar:
 
-	J1{I11,I12,O12,F13}
-	?H(i1*i2) o1=1,f1=^
-	E
+	        J1{I11,I12,O12,F13}
+	        ?H(i1*i2) o1=1,f1=^
+	        E
 
-	I don't think that including some kind of labels for row identification is a good idea, as this may cause additional troubles with code reuse like duplication of row labels.
-	But I think it will be good choice to include letter 'S' with an index for subroutine-identification and call.
-	In additional in mixed systems FPGA+Processor may be we will like to mark some how rows dedicated to be executed from FPGA against those dedicated to Processor. 
-	More over we have to state that all the commands to the end of current row dedicated to FPGA execution have to be executed as a 'non-blocking' assignment. This means that all the assignments will take place at once when the current row has to be changed. So F1=F2,F2=F1 will swap F1,F2 value instead of make F1=F2. If we want a 'blocking' assignment we should write each sentence at a different row.
-	My advise to those who like the mul-idea and will join to developers of it is:
+I don't think that including some kind of labels for row identification is a good idea, as this may cause additional troubles with code reuse like duplication of row labels.  
+But I think it will be good choice to include letter 'S' with an index for subroutine-identification and call.  
+In additional in mixed systems FPGA+Processor may be we will like to mark some how rows dedicated to be executed from FPGA against those dedicated to Processor.   
+More over we have to state that all the commands to the end of current row dedicated to FPGA execution have to be executed as a 'non-blocking' assignment. This means that all the assignments will take place at once when the current row has to be changed. So F1=F2,F2=F1 will swap F1,F2 value instead of make F1=F2. If we want a 'blocking' assignment we should write each sentence at a different row.  
+My advise to those who like the mul-idea and will join to developers of it is:
 
 		KEEP the PROJECT ASAP!
 
