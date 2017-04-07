@@ -1248,7 +1248,7 @@ If file with 'file_name' not exist it will be created. Take in account that whil
 Take actions to a file (file should be opened and at least a pipe (let say 1) is attached to it:  
 
     !$P1                               # will output file from the beginning to pipe size or EOF( End Of File)
-    !$P1]200    		       # print from 200 (incl.) to pipe size or EOF
+    !$P1]200                           # print from 200 (incl.) to pipe size or EOF
     !$P1](P1/”My ”)[4                  # find “My “ and cut next 4 chars=”test”
     P1+100=”My test”                   # replace at position 100+ with “My test”
     P1+_$P1=”My test”                  # append “My test”
