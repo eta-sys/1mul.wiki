@@ -5,34 +5,14 @@
 * [Status-Q](mul-Manual#status-q)
    * [_Beginner's Corner: what a program is for?_](mul-Manual#lets-do-it)
 * [mul Commands](mul-Manual#mul-commands)
-1. [General Rules](mul-Manual#mul-commands)
+1. [General Rules](mul-Manual#1-general-rules)
    * [_Beginner's Corner: what digits in different base are?_](mul-Manual#beginners-corner-what-digits-in-different-base-are)
-* [[link1|vjkgjg ]]
-* [[link1|vjkgjg ]]
-
-
-1. [[link1|vjkgjg ]]
-2. [[link1|vjkgjg ]]
-3. [[link1|vjkgjg ]]
-4. [[link1|vjkgjg ]]
-5. [[link1|vjkgjg ]]
-6. [[link1|vjkgjg ]]
-7. [[link1|vjkgjg ]]
-8. [[link1|vjkgjg ]]
-9. [[link1|vjkgjg ]]
-10. [[link1|vjkgjg ]]
-11. [[link1|vjkgjg ]]
-12. [[link1|vjkgjg ]]
-13. [[link1|vjkgjg ]]
-14. [[link1|vjkgjg ]]
-15. [[link1|vjkgjg ]]
-16. [[link1|vjkgjg ]]
-17. [[link1|vjkgjg ]]
-18. [[link1|vjkgjg ]]
-19. [[link1|vjkgjg ]]
-20. [[link1|vjkgjg ]]
-* [[link1|vjkgjg ]]
-* [[link1|vjkgjg ]]
+1. [General Rules](mul-Manual#1-general-rules)
+2. [Define Inputs/ Outputs](mul-Manual#2-define-inputs-outputs)
+1. [General Rules](mul-Manual#1-general-rules)
+1. [General Rules](mul-Manual#1-general-rules)
+1. [General Rules](mul-Manual#1-general-rules)
+1. [General Rules](mul-Manual#1-general-rules)
 
 ## Status-Q
 There are hundreds of thousands microprocessors and micro controllers around the world. Can anybody write a program working on all of them? Currently no. Each of them ‘speaks’ a different language and even a C program written for one can't run on another the same way. As a minimum we need a compiler exactly for that processor to translate the source code to processor language and deep knowledge about its peripherals, registers and functions. In particular I'm writing programs for different processors for over 30 years mainly in ASSEMBLER and C. And every time I have to study a new processor or come back to already used one I have to refresh my knowledge for it which means to go through hundreds or thousands of pages of data sheets. And sometimes we need a simple program to control temperature or a small device but you have to develop and test a whole new program for that, including all the ‘#pragma's’, initial register and interfaces set. This in fact is the most boring and tight part of program writing. I have always dreamed to play a pipe but someone else to blow it and I just move my fingers.  
@@ -293,7 +273,7 @@ One more concept- ASCII code. The processor knows nothing about letters, it oper
 
 ## 2. Define Inputs/ Outputs:
 
-_______****************Beginner's Corner:****************_______
+### _Beginner's Corner:digital and analog variables_
 
 _The nerves and muscles of one machine are inputs and outputs. It's common (but not guaranteed!) in the processor’s world same pin to be able to work as an input or an output, depending of programmer's will. In general inputs and outputs are two different types – digital and analogs. For example, a common light switch has just 2 states – ON and OFF. We prefer to call them '1' and '0'. Sometimes we will call them 'TRUE' and “FALSE' which means 'not 0' and '0' as well. And in case of input/outputs we will use 'High' and 'Low' meaning the level of  positive voltage of a input/output pin, where 'High' means something like near to voltage supply of the processor and 'Low' means near to zero. You may ask 'why positive'? And you will be right. Upon the time, somewhere in the middle of the past Century, 'High' was negative voltage (MOS technology), now it means 'positive voltage'(CMOS) but who knows - some day we may use both the 'negative', 'positive' and zero and implement triple logic for digits.  
 Another example is the throttle pedal of a car – adding pressure you can slightly change the speed of the car from 0 to MAX. We will call them 'Analogs' and they can adopt any value from 0 to MAX.  
