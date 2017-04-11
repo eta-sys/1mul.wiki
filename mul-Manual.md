@@ -8,11 +8,14 @@
 1. [General Rules](mul-Manual#1-general-rules)
    * [_Beginner's Corner: what digits in different base are?_](mul-Manual#beginners-corner-what-digits-in-different-base-are)
 1. [General Rules](mul-Manual#1-general-rules)
-2. [Define Inputs/ Outputs](mul-Manual#2-define-inputs-outputs)
-1. [General Rules](mul-Manual#1-general-rules)
-1. [General Rules](mul-Manual#1-general-rules)
-1. [General Rules](mul-Manual#1-general-rules)
-1. [General Rules](mul-Manual#1-general-rules)
+2. [Define Inputs/Outputs](mul-Manual#2-define-inputs-outputs)
+   * [_Beginner's Corner: digital and analog variables_](mul-Manual#beginners-cornerdigital-and-analog-variables)
+3. [Manage Inputs/Outputs](mul-Manual#3-manage-inputsoutputs)
+4. [Flags](mul-Manual#4-flags)
+5. [Variables](mul-Manual#5-variables)
+
+
+
 
 ## Status-Q
 There are hundreds of thousands microprocessors and micro controllers around the world. Can anybody write a program working on all of them? Currently no. Each of them ‘speaks’ a different language and even a C program written for one can't run on another the same way. As a minimum we need a compiler exactly for that processor to translate the source code to processor language and deep knowledge about its peripherals, registers and functions. In particular I'm writing programs for different processors for over 30 years mainly in ASSEMBLER and C. And every time I have to study a new processor or come back to already used one I have to refresh my knowledge for it which means to go through hundreds or thousands of pages of data sheets. And sometimes we need a simple program to control temperature or a small device but you have to develop and test a whole new program for that, including all the ‘#pragma's’, initial register and interfaces set. This in fact is the most boring and tight part of program writing. I have always dreamed to play a pipe but someone else to blow it and I just move my fingers.  
@@ -136,7 +139,7 @@ For example
 
 ### _Beginner's Corner: what digits in different base are?_
 
-_______****************Digital v Analog****************_______
+_______****************Digital & Analog****************_______
 
 _When for the first time people decided to build a calculating machine they tried to do it using analog signals. Suppose we want to calculate 3+2. We may use a battery of 3V and one of 2V. Connecting them in series we get 5V – so this is the answer. Simple and clean. But if we want to add different digits, we should use many different batteries and is some ones voltage drops with time, we will get a different result – not 5 but 4,9V for example. And imagine what will cost to add 5 000 000 + 200 000! The number of programmers will drop dramatically after several such calculations! So they come to the idea to use triggers - switches which have just 2 states ON='power voltage' and OFF='no voltage' and developed a whole new mathematics called binary mathematics. To develop  mathematics is not difficult – we need to define a Zero, a One and add operation plus a couple of rules named  laws, about the order and commutations between elements in an expression._ 
  
@@ -273,7 +276,7 @@ One more concept- ASCII code. The processor knows nothing about letters, it oper
 
 ## 2. Define Inputs/ Outputs:
 
-### _Beginner's Corner:digital and analog variables_
+### _Beginner's Corner: digital and analog variables_
 
 _The nerves and muscles of one machine are inputs and outputs. It's common (but not guaranteed!) in the processor’s world same pin to be able to work as an input or an output, depending of programmer's will. In general inputs and outputs are two different types – digital and analogs. For example, a common light switch has just 2 states – ON and OFF. We prefer to call them '1' and '0'. Sometimes we will call them 'TRUE' and “FALSE' which means 'not 0' and '0' as well. And in case of input/outputs we will use 'High' and 'Low' meaning the level of  positive voltage of a input/output pin, where 'High' means something like near to voltage supply of the processor and 'Low' means near to zero. You may ask 'why positive'? And you will be right. Upon the time, somewhere in the middle of the past Century, 'High' was negative voltage (MOS technology), now it means 'positive voltage'(CMOS) but who knows - some day we may use both the 'negative', 'positive' and zero and implement triple logic for digits.  
 Another example is the throttle pedal of a car – adding pressure you can slightly change the speed of the car from 0 to MAX. We will call them 'Analogs' and they can adopt any value from 0 to MAX.  
