@@ -2,7 +2,7 @@
 # **Open mul Project – Second Edition : October 2016**
 
 ## Contents
-* [Status-Q](mul-Manual###Status-q)
+* [Status-Q](mul-Manual#status-q)
 * [[The Idea|The Idea]]
 * [[Why mul?|Why mul?]]
 * [[Why not pure mumps?|Why not pure mumps?]]
