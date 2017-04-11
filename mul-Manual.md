@@ -4,7 +4,7 @@
 ## Contents
 * [Status-Q](mul-Manual#status-q)
 * [_Beginner's Corner: what a program is for?_](mul-Manual#lets-do-it)
-* [[link1|vjkgjg ]]
+* [mul Commands](mul-Manual#mul-commands)
 * [[link1|vjkgjg ]]
 * [[link1|vjkgjg ]]
 * [[link1|vjkgjg ]]
@@ -104,7 +104,7 @@ Format of commands is an important part of a language. The machines have no imag
 
 
 
-## ml-commands
+## mul Commands
 -----------------------------------------------------------------------------
 If you have reached this point here my job is almost done.
 Just a couple of remarks and I'll get to the point:
