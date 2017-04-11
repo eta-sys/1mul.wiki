@@ -70,7 +70,7 @@ _This paper covers the so named 1mul-version of mul (“first-mul”). I plan to
 ### Let's do it!
 
 
-_Beginner's Corner:  what a program is for?
+### _Beginner's Corner:  what a program is for?
 	It's a list of instructions that have to be done in certain order to do some job.
 Suppose you have a robot and want to tell it to dig a hole to plant a tree.
 If you tell it 'go there and dig a hole to plant a tree' it will not understand. OK. Tell it 'go to coordinates x, y and dig a hole to plant a tree'. That's better if it knows what 'dig' is and what a 'hole to plant a tree' looks like. So let’s define:_ 
@@ -153,7 +153,7 @@ For example
     !($1/4)			# print ASCII at position 4
     52			# ASCII '4', base 10
 
-_______****************Beginner's Corner: what digits in different base are?****************_______
+### _Beginner's Corner: what digits in different base are?_
 
 _______****************Digital v Analog****************_______
 
