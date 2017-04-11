@@ -5,6 +5,7 @@
 * [Status-Q](mul-Manual#status-q)
    * [_Beginner's Corner: what a program is for?_](mul-Manual#lets-do-it)
 * [mul Commands](mul-Manual#mul-commands)
+1. [General Rules](mul-Manual#mul-commands)
    * [_Beginner's Corner: what digits in different base are?_](mul-Manual#beginners-corner-what-digits-in-different-base-are)
 * [[link1|vjkgjg ]]
 * [[link1|vjkgjg ]]
@@ -110,8 +111,8 @@ If you have reached this point here my job is almost done.
 Just a couple of remarks and I'll get to the point:
 ml- program in fact is a text program that you load into the processor’s memory and when allowed it starts its execution, monitoring several inputs, makes decisions based on its state and controls a couple of outputs to achieve a goal you set in advance. To write an ml-program use a text editor for example 'Notepad++' http://notepad-plus-plus.org/.
 
-1. General Rules
-### Please read carefully the next few lines!
+### 1. General Rules
+**Please read carefully the next few lines!**
 * ml is case sensitive. Commands, operators etc. have to be upper case.
 * When you are writing a ml-program don't leave empty lines as they count, don't use 'tab'-s or 'spaces' in front or after a blank program line – they will consume program space. This is not the case if you upload ml program with flag 'strip' set – comes later.
 * You may leave comments after each line. Comments do not affect speed of mul execution but they consume flash space. File download procedure gives you the opportunity to load a blank file striping all the garbage as comments, tabs leading and trailing spaces etc. (see 20 File handling). So you may strip comments and other beauties of your program at your desktop and download the pure program to mul. Very convenient isn't it?
