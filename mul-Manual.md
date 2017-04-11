@@ -13,6 +13,18 @@
 3. [Manage Inputs/Outputs](mul-Manual#3-manage-inputsoutputs)
 4. [Flags](mul-Manual#4-flags)
 5. [Variables](mul-Manual#5-variables)
+6. [Sentences](mul-Manual#6-sentences)
+7. [if-sequence '?'](mul-Manual#7-if-sequence-)
+8. [Timeres](mul-Manual#8-timers)
+9. [Halts](mul-Manual#9-halt)
+10. [mul-program](mul-Manual#10-mul-program)
+11. [Loading the Program](mul-Manual#11-loading-the-program)
+12. [Console Commands](mul-Manual#12-console-commands)
+13. [Jumps and Subroutines](mul-Manual#13-jumps-and-subroutines)
+14. [Halt and Break Instructions](mul-Manual#14-halt-and-break-instructions)
+15. [D-DateTime](mul-Manual#15-d-datetime)
+16. [Strings](mul-Manual#16-strings)
+13. [String Operations](mul-Manual#17-string-operations)
 
 
 
@@ -849,7 +861,7 @@ Similar to G-command, C-command uses absolute or relative line numbers. All vari
     J1=0                                        # kill job 1
     ?V1<V2 !"V1=%adV1",HT{1,s},V1=V1+1,G+0:E;
 
-### 14. Halt and breaking instructions
+### 14. Halt and Break instructions
 
 	'Q' instruction Quits executing of current line and shifts to the next one
 	'H' instruction (from Halt) we discussed in 9.
