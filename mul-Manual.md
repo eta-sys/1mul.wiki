@@ -5,7 +5,7 @@
 * [Status-Q](mul-Manual#status-q)
 * [_Beginner's Corner: what a program is for?_](mul-Manual#lets-do-it)
 * [mul Commands](mul-Manual#mul-commands)
-* [[link1|vjkgjg ]]
+* [_Beginner's Corner: what digits in different base are?_](mul-Manual#beginners-corner-what-digits-in-different-base-are)
 * [[link1|vjkgjg ]]
 * [[link1|vjkgjg ]]
 
