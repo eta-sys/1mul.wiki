@@ -3,8 +3,7 @@
 
 ## Contents
 * [Status-Q](mul-Manual#status-q)
-
-* [[What is mul like?|What is mul like?]]
+* [_Beginner's Corner: what a program is for?_](mul-Manual#lets-do-it)
 * [[link1|vjkgjg ]]
 * [[link1|vjkgjg ]]
 * [[link1|vjkgjg ]]
