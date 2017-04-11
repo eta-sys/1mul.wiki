@@ -1,6 +1,43 @@
 
 # **Open mul Project – Second Edition : October 2016**
 
+## Contents
+* [[Status Q|Status Q]]
+* [[The Idea|The Idea]]
+* [[Why mul?|Why mul?]]
+* [[Why not pure mumps?|Why not pure mumps?]]
+* [[What about LUA?|What about LUA?]]
+* [[The method|The method]]
+* [[What is mul like?|What is mul like?]]
+* [[link1|vjkgjg ]]
+* [[link1|vjkgjg ]]
+* [[link1|vjkgjg ]]
+* [[link1|vjkgjg ]]
+
+
+1. [[link1|vjkgjg ]]
+2. [[link1|vjkgjg ]]
+3. [[link1|vjkgjg ]]
+4. [[link1|vjkgjg ]]
+5. [[link1|vjkgjg ]]
+6. [[link1|vjkgjg ]]
+7. [[link1|vjkgjg ]]
+8. [[link1|vjkgjg ]]
+9. [[link1|vjkgjg ]]
+10. [[link1|vjkgjg ]]
+11. [[link1|vjkgjg ]]
+12. [[link1|vjkgjg ]]
+13. [[link1|vjkgjg ]]
+14. [[link1|vjkgjg ]]
+15. [[link1|vjkgjg ]]
+16. [[link1|vjkgjg ]]
+17. [[link1|vjkgjg ]]
+18. [[link1|vjkgjg ]]
+19. [[link1|vjkgjg ]]
+20. [[link1|vjkgjg ]]
+* [[link1|vjkgjg ]]
+* [[link1|vjkgjg ]]
+
 ### Status Q
 There are hundreds of thousands microprocessors and micro controllers around the world. Can anybody write a program working on all of them? Currently no. Each of them ‘speaks’ a different language and even a C program written for one can't run on another the same way. As a minimum we need a compiler exactly for that processor to translate the source code to processor language and deep knowledge about its peripherals, registers and functions. In particular I'm writing programs for different processors for over 30 years mainly in ASSEMBLER and C. And every time I have to study a new processor or come back to already used one I have to refresh my knowledge for it which means to go through hundreds or thousands of pages of data sheets. And sometimes we need a simple program to control temperature or a small device but you have to develop and test a whole new program for that, including all the ‘#pragma's’, initial register and interfaces set. This in fact is the most boring and tight part of program writing. I have always dreamed to play a pipe but someone else to blow it and I just move my fingers.  
 On other hand we have CPLD(Complex Programmable Logic Devices) and FPGA(Field Programmable Gate Array). Very powerful and fast devices due the fact of initial translate the logical tasks to hardware logical cells connected in logical chains to produce defined output combinations in respect to different input combinations. To write a “program” to them you have to use a hardware-describing language such as 'Verilog' , 'VHDL', e.t.c. At days most of FPGAs have a dedicated processor inside them (usually ARM3,5,9) to perform initial load of FPGA(as FPGA use SRAM)  and perform some 'microprocessor's' tasks. So you have to write programs in 'C' too. It will be nice to use one language and one source for all those jobs. I foresee this to be done in a next generation of mul-language, named 'mulNext'. Some notes about mulNext you can find in Appendix 'D'.
@@ -28,7 +65,7 @@ As the mul files will have an extension of '.ml', from time to time we will refe
 ml is written in C and contains a base - mul machine, an expression calculator and a processor -specific file(or files). The last one contains a couple of subroutines to handle in/outs, analogs, communications (USB, RS, NET, CAN etc.) and hardware-dependent definitions. In general to run ml on any processor one must just rewrite file called 'ProcesorSpecific'. To rewrite this file those one must have deep knowledge about the target processor, but once written and compiled in conjunction with ml-base and then published, anyone can use it to run any program in the world written in ml without having to change anything in it (except maybe the line where used in/outs are declared).  
 ml is relative small and in its light variant (without strings and pipes, no multitasking) uses about 4k of flash memory and about 500B RAM and fits in a PIC16F1459 together with USB stack leaving 1k FLASH for the user’s ml-program.
 
-### What ml can do?
+### What mul can do?
 I would like to say 'everything' but I can't. Maybe one day, when all the people from the ml-community little-by-little improve the project. But I still hope that in 90% of cases the job can be done using ml instead of assembler or C.  
 
 When I started this project the goal was to develop an easy language to teach my grandchildren in programming skills. That is why there are included passages named 'Beginner's Corner' in this exposition. Nevertheless I decided to leave them as someone may find them helpful.  
