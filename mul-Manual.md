@@ -30,7 +30,7 @@
 20. [File Handling](mul-Manual#20-file-handling)
 21. [Examples](mul-Manual#21-useful-examples)
 
-[Appendix A](mul-Manual#appendix-a-mul-on-esp8266)
+[Appendix A](mul-Manual#appendix-a-mul-on-esp8266)  
 [Appendix D](mul-Manual#appendix-d)
 
 ## Status-Q
