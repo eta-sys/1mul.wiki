@@ -2,12 +2,14 @@
 # **Open mul Project – Second Edition : October 2016**
 
 ## Contents
-[Status-Q](mul-Manual#status-q)
-   * [_Beginner's Corner: what a program is for?_](mul-Manual#lets-do-it)
-[mul Commands](mul-Manual#mul-commands)
-1. [General Rules](mul-Manual#1-general-rules)
+
+[**Status-Q**](mul-Manual#status-q)
+  * [_Beginner's Corner: what a program is for?_](mul-Manual#lets-do-it)  
+
+[**mul Commands**](mul-Manual#mul-commands)
+1. [General Rules](mul-Manual#1-general-rules) 
    * [_Beginner's Corner: what digits in different base are?_](mul-Manual#beginners-corner-what-digits-in-different-base-are)
-2. [Define Inputs/Outputs](mul-Manual#2-define-inputs-outputs)
+2. [Define Inputs/Outputs](mul-Manual#2-define-inputs-outputs)  
    * [_Beginner's Corner: digital and analog variables_](mul-Manual#beginners-cornerdigital-and-analog-variables)
 3. [Manage Inputs/Outputs](mul-Manual#3-manage-inputsoutputs)
 4. [Flags](mul-Manual#4-flags)
