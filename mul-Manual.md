@@ -28,8 +28,10 @@
 18. [U-units](mul-Manual#18-u-units)
 19. [Pipes](mul-Manual#19-pipes)
 20. [File Handling](mul-Manual#20-file-handling)
-16. [Strings](mul-Manual#16-strings)
+21. [Examples](mul-Manual#21-useful-examples)
 
+[Appendix A](mul-Manual#appendix-a-mul-on-esp8266)
+[Appendix D](mul-Manual#appendix-d)
 
 ## Status-Q
 There are hundreds of thousands microprocessors and micro controllers around the world. Can anybody write a program working on all of them? Currently no. Each of them ‘speaks’ a different language and even a C program written for one can't run on another the same way. As a minimum we need a compiler exactly for that processor to translate the source code to processor language and deep knowledge about its peripherals, registers and functions. In particular I'm writing programs for different processors for over 30 years mainly in ASSEMBLER and C. And every time I have to study a new processor or come back to already used one I have to refresh my knowledge for it which means to go through hundreds or thousands of pages of data sheets. And sometimes we need a simple program to control temperature or a small device but you have to develop and test a whole new program for that, including all the ‘#pragma's’, initial register and interfaces set. This in fact is the most boring and tight part of program writing. I have always dreamed to play a pipe but someone else to blow it and I just move my fingers.  
@@ -1411,7 +1413,7 @@ That's all, folks!
 
 
 -------------------------------------------------------------------------------------------------------------------
-### Appendix_A: mul on ESP8266
+### Appendix A: mul on ESP8266
 
 Naturally you will need a demo-board, a couple of resistors (1k, 10k) and 2 LED-s, USB/USART converter (or RS232/USART) and ESP8266 module. An example scheme looks like:
 
