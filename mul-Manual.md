@@ -290,7 +290,7 @@ One more concept- ASCII code. The processor knows nothing about letters, it oper
 
 
 
-## 2. Define Inputs/ Outputs:
+### 2. Define Inputs/ Outputs:
 
 ### _Beginner's Corner: digital and analog variables_
 
