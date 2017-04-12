@@ -24,9 +24,11 @@
 14. [Halt and Break Instructions](mul-Manual#14-halt-and-break-instructions)
 15. [D-DateTime](mul-Manual#15-d-datetime)
 16. [Strings](mul-Manual#16-strings)
-13. [String Operations](mul-Manual#17-string-operations)
-
-
+17. [String Operations](mul-Manual#17-string-operations)
+18. [U-units](mul-Manual#18-u-units)
+19. [Pipes](mul-Manual#19-pipes)
+20. [File Handling](mul-Manual#20-file-handling)
+16. [Strings](mul-Manual#16-strings)
 
 
 ## Status-Q
@@ -1329,7 +1331,7 @@ No more theory!
 Let's practice!
 
 
-_**Useful Examples**_
+### 21. Useful Examples
 
 _Ex1: Simple Alarm System_
 	_We will use:_  
