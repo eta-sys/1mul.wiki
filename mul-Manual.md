@@ -15,7 +15,7 @@
 4. [Flags](mul-Manual#4-flags)
 5. [Variables](mul-Manual#5-variables)
 6. [Sentences](mul-Manual#6-sentences)
-7. [if-sequence '?'](mul-Manual#7-if-sequence-)
+7. [If-sequence '?'](mul-Manual#7-if-sequence-)
 8. [Timeres](mul-Manual#8-timers)
 9. [Halts](mul-Manual#9-halt)
 10. [mul-program](mul-Manual#10-mul-program)
