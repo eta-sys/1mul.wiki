@@ -10,7 +10,7 @@
 1. [General Rules](mul-Manual#1-general-rules) 
    * [_Beginner's Corner: what digits in different base are?_](mul-Manual#beginners-corner-what-digits-in-different-base-are)
 2. [Define Inputs/Outputs](mul-Manual#2-define-inputs-outputs)  
-   * [_Beginner's Corner: digital and analog variables_](mul-Manual#beginners-cornerdigital-and-analog-variables)
+   * [_Beginner's Corner: digital and analog variables_](mul-Manual#beginners-corner-digital-and-analog-variables)
 3. [Manage Inputs/Outputs](mul-Manual#3-manage-inputsoutputs)
 4. [Flags](mul-Manual#4-flags)
 5. [Variables](mul-Manual#5-variables)
@@ -113,7 +113,7 @@ ml- program in fact is a text program that you load into the processor’s memor
 
 ### 1. General Rules
 **Please read carefully the next few lines!**
-* ml is case sensitive. Commands, operators etc. have to be upper case.
+* mul is case sensitive. Commands, operators etc. have to be upper case.
 * When you are writing a ml-program don't leave empty lines as they count, don't use 'tab'-s or 'spaces' in front or after a blank program line – they will consume program space. This is not the case if you upload ml program with flag 'strip' set – comes later.
 * You may leave comments after each line. Comments do not affect speed of mul execution but they consume flash space. File download procedure gives you the opportunity to load a blank file striping all the garbage as comments, tabs leading and trailing spaces etc. (see 20 File handling). So you may strip comments and other beauties of your program at your desktop and download the pure program to mul. Very convenient isn't it?
 * By the way do you know what the most difficult part to remember in different languages is? The comments mark. If you write one week in C (// or /* */) try to make a comment in ASSEMBLER(;) in VB( ' ) or in LUA(--) just like that!
