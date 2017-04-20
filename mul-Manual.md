@@ -1416,8 +1416,7 @@ That's all, folks!
 -------------------------------------------------------------------------------------------------------------------
 ### Appendix A: mul on ESP8266
 
-Naturally you will need a demo-board, a couple of resistors (1k, 10k) and 2 LED-s, USB/USART converter (or RS232/USART) and ESP8266 module. An example scheme looks like:
-
+Naturally you will need a demo-board, a couple of resistors (1k, 10k) and 2 LED-s, USB/USART converter (or RS232/USART) and ESP8266 module.  
 There are several hardware versions of ESP module. In details how to connect, start and compile, download and run a C-program at ESP8266 is well explained in free for downloading book http://neilkolban.com/tech/wp-content/uploads/2015/08/The-ESP8266-Book-August-2015.pdf . Thank you Neil – excellent work!  
 Now install your development environment.  I prefer http://programs74.ru/udkew-en.html thanks to Mikhail Grigorev great job.   
 	Insert mul-project in your work-space.
