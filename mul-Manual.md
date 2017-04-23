@@ -1209,7 +1209,7 @@ if U2 set as type 5 (WiFi)
     P3{2,C,”TCP”,”eta-sys.net”,8080}    # open pipe 3 to U2, as Client, proto, host name, port
 
     !P1                                 # print pipe value 
-    P3{3,12}                            #open Pipe3 as PWM channel to PWM interface 3, use processor pin 12
+    P3{3,12}                            # open Pipe3 as PWM channel to PWM interface 3, use processor pin 12
 
     P1{2,0}                             # close pipe 1 interface 2
     P1{0}                               # close pipe 1
@@ -1293,7 +1293,7 @@ Take actions to a file (file should be opened and at least a pipe (let say 1) is
     !$P1]200                           # print from 200 (incl.) to pipe size or EOF
     !$P1](P1/”My ”)[4                  # find “My “ and cut next 4 chars=”test”
     P1+100=”My test”                   # replace at position 100+ with “My test”
-    P1+_$P1=”My test”                  # append “My test”
+    P1+(_$P1+1)=”My test”              # append “My test”
     P1=0                               # set file= nothing (same P1=””)
 
     Close a file:
