@@ -890,7 +890,7 @@ For example:
 
      M{1000} 
 
-will force ESP8266 to go to sleep for 1 sec.(1000 mS) then start from beginning the mul program
+will force ESP8266 to go to sleep for 1 sec.(1000 mS) then start from beginning the mul program.
 
 
      'Z' instruction will cause reboot of your system. Used when a new main.ml is uploaded to start it. See 20 - near 
