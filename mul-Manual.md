@@ -887,7 +887,9 @@ After debugging and fine tuning a program, all the break points should be remove
          'M{?}' will show a 'help' describing what the options are  
 
 
-for example: M{1000} will force ESP8266 to go to sleep for 1 sec.(1000 mS) then start from beginning mul program
+for example:  
+
+M{1000} will force ESP8266 to go to sleep for 1 sec.(1000 mS) then start from beginning mul program
 
 
      'Z' instruction will cause reboot of your system. Used when a new main.ml is uploaded to start it. See 20 - near 
