@@ -866,7 +866,7 @@ Similar to G-command, C-command uses absolute or relative line numbers. All vari
     J1=0                                        # kill job 1
     ?V1<V2 !"V1=%adV1",HT{1,s},V1=V1+1,G+0:E;
 
-### 14. Halt and Break instructions
+### 14. Halt, Break and Behavior instructions
 
 	'Q' instruction Quits executing of current line and shifts to the next one
 	'H' instruction (from Halt) we discussed in 9.
@@ -875,6 +875,13 @@ Similar to G-command, C-command uses absolute or relative line numbers. All vari
               program variables in the current moment
             * 'B(condition)' performs a 'conditional break' if the 'condition' is true. Ex: B(I4>0),
 	      After debugging and fine tuning a program, all the break points should be removed!
+	'M' instruction is used to choose a system work mode - usually to implement a power reducing mode.  
+             'M{?}' will show a 'help' describing what the options are  
+
+     for example: M{1000} will force ESP8266 to go to sleep for 1 sec.(1000 mS) then start from beginning mul program
+
+
+           * 'B(condition)' performs a 'conditional break' if the 'condition' is true. Ex: B(I4>0),
 	'Z' instruction will cause reboot of your system. Used when a new main.ml is uploaded to start it. See 20 - near 
             end for more info.
 
