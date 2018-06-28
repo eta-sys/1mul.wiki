@@ -886,8 +886,7 @@ After debugging and fine tuning a program, all the break points should be remove
      'M' instruction is used to choose a system work mode - usually to implement a power reducing mode.  
          'M{?}' will show a 'help' describing what the options are  
 
-
-for example:  
+For example:  
 
      M{1000} 
 
