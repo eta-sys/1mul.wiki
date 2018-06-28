@@ -22,7 +22,7 @@
 11. [Loading the Program](mul-Manual#11-loading-the-program)
 12. [Console Commands](mul-Manual#12-console-commands)
 13. [Jumps and Subroutines](mul-Manual#13-jumps-and-subroutines)
-14. [Halt and Break Instructions](mul-Manual#14-halt-and-break-instructions)
+14. [Halt, Break and Behavior instructions](mul-Manual#14-halt,-break-and-behaviour-instructions)
 15. [D-DateTime](mul-Manual#15-d-datetime)
 16. [Strings](mul-Manual#16-strings)
 17. [String Operations](mul-Manual#17-string-operations)
@@ -868,22 +868,21 @@ Similar to G-command, C-command uses absolute or relative line numbers. All vari
 
 ### 14. Halt, Break and Behavior instructions
 
-	'Q' instruction Quits executing of current line and shifts to the next one
-	'H' instruction (from Halt) we discussed in 9.
-	'B' instruction is used to set a control break point for debug purpose. It has 2 forms:
-            * a pure 'B' breaks the program in current point and using command line you may explore the state of the  
-              program variables in the current moment
-            * 'B(condition)' performs a 'conditional break' if the 'condition' is true. Ex: B(I4>0),
-	      After debugging and fine tuning a program, all the break points should be removed!
-	'M' instruction is used to choose a system work mode - usually to implement a power reducing mode.  
-             'M{?}' will show a 'help' describing what the options are  
+'Q' instruction Quits executing of current line and shifts to the next one
+'H' instruction (from Halt) we discussed in 9.
+'B' instruction is used to set a control break point for debug purpose. It has 2 forms:
+   * a pure 'B' breaks the program in current point and using command line you may explore the state of the  
+     program variables in the current moment
+   * 'B(condition)' performs a 'conditional break' if the 'condition' is true. Ex: B(I4>0),
+   After debugging and fine tuning a program, all the break points should be removed!
+'M' instruction is used to choose a system work mode - usually to implement a power reducing mode.  
+  'M{?}' will show a 'help' describing what the options are  
 
      for example: M{1000} will force ESP8266 to go to sleep for 1 sec.(1000 mS) then start from beginning mul program
 
 
-           * 'B(condition)' performs a 'conditional break' if the 'condition' is true. Ex: B(I4>0),
-	'Z' instruction will cause reboot of your system. Used when a new main.ml is uploaded to start it. See 20 - near 
-            end for more info.
+'Z' instruction will cause reboot of your system. Used when a new main.ml is uploaded to start it. See 20 - near 
+    end for more info.
 
 ### 15. D-DateTime
 
